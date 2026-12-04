@@ -95,3 +95,23 @@ export function messageMail(p: { santaName: string; toName: string; fromGiver: b
     text: `Bonjour ${p.toName}, ${who} ${action} dans le Secret Santa « ${p.santaName} ». Pour le lire, rouvre ton lien personnel (celui du mail du tirage) et ouvre « ${tab} » dans le menu en bas de page.`,
   };
 }
+
+/**
+ * Reminder sent from the organizer dashboard: a fresh personal link to the participant's space.
+ * It never names the receiver, so the draw stays secret even if someone else reads the mail.
+ */
+export function reminderMail(p: {
+  santaName: string; participantName: string; organizerName: string; exchangeDate: string; budget: number; currency: string; url: string;
+}): Content {
+  const when = formatDate(p.exchangeDate);
+  return {
+    subject: `Petit rappel : ton Secret Santa « ${p.santaName} »`,
+    html: layout(p.santaName, `<p>Bonjour ${esc(p.participantName)},</p>
+<p>Petit rappel de la part de ${esc(p.organizerName)} pour le Secret Santa <strong>${esc(p.santaName)}</strong>.</p>
+<p>Échange des cadeaux : <strong>${esc(when)}</strong><br>Budget : <strong>${p.budget}&nbsp;${esc(p.currency)}</strong></p>
+<p>Voici ton lien d'accès à ton espace personnel : tu y retrouves la personne à qui tu offres un cadeau, ta liste au Père Noël et tes messages.</p>`,
+    { label: "Ouvrir mon espace", url: p.url },
+    "Ce lien est personnel et secret : ne le transfère à personne. Il remplace les liens reçus précédemment."),
+    text: `Bonjour ${p.participantName}, petit rappel de la part de ${p.organizerName} pour le Secret Santa « ${p.santaName} ». Échange le ${when}, budget ${p.budget} ${p.currency}.\nTon espace personnel (lien secret, il remplace les précédents) : ${p.url}`,
+  };
+}
