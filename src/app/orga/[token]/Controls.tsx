@@ -1,9 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import { Plus } from "lucide-react";
+import { BellRing, Check, CircleAlert, LoaderCircle, Plus } from "lucide-react";
 import { inputClass, Notice, SubmitButton } from "@/components/Field";
-import { addParticipant, runDraw, type ActionState } from "./actions";
+import { addParticipant, runDraw, sendReminder, type ActionState, type ReminderState } from "./actions";
 
 export function AddParticipantForm({ token }: { token: string }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(addParticipant.bind(null, token), {});
@@ -49,6 +49,38 @@ export function DrawButton({ token, count }: { token: string; count: number }) {
     >
       {state.error && <Notice kind="error">{state.error}</Notice>}
       <SubmitButton pending={pending}>Lancer le tirage</SubmitButton>
+    </form>
+  );
+}
+
+/** One per participant once the draw is done: mails them their access link again, with live feedback. */
+export function ReminderButton({ token, participantId, name, failed }: { token: string; participantId: string; name: string; failed: boolean }) {
+  const [state, action, pending] = useActionState<ReminderState, FormData>(sendReminder.bind(null, token, participantId), {});
+  const sent = !pending && state.status === "sent";
+  const error = !pending && state.status === "error";
+  const label = failed ? "Renvoyer" : "Rappel";
+  return (
+    <form action={action} className="contents">
+      <button
+        type="submit"
+        disabled={pending}
+        aria-label={pending ? `Envoi en cours à ${name}` : `${failed ? "Renvoyer l'e-mail" : "Envoyer un rappel"} à ${name}`}
+        title={failed ? "Renvoyer l'e-mail du tirage" : "Renvoyer par e-mail le lien d'accès à son espace"}
+        className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition hover:-translate-y-0.5 active:translate-y-px disabled:translate-y-0 disabled:cursor-wait ${
+          sent ? "border-or/60 bg-or/15 text-or"
+          : error ? "border-[#ffb3bd]/60 text-[#ffb3bd] hover:bg-[#ffb3bd]/10"
+          : "border-or-pale/40 text-or-pale hover:border-or-pale hover:bg-white/10 hover:text-neige"
+        }`}
+      >
+        {pending ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
+          : sent ? <Check size={16} aria-hidden="true" />
+          : error ? <CircleAlert size={16} aria-hidden="true" />
+          : <BellRing size={16} strokeWidth={1.75} aria-hidden="true" />}
+        <span>{pending ? "Envoi…" : sent ? "Envoyé" : error ? "Réessayer" : label}</span>
+      </button>
+      <p aria-live="polite" className={`basis-full pl-[52px] text-sm empty:hidden ${error ? "font-semibold text-[#ffb3bd]" : "text-or"}`}>
+        {pending ? null : state.message && (sent ? `${state.message} à ${name}.` : state.message)}
+      </p>
     </form>
   );
 }

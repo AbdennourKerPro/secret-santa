@@ -1,14 +1,14 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CalendarDays, Check, Eye, Mail, RotateCw, Trash2, Wallet } from "lucide-react";
+import { CalendarDays, Check, Eye, Mail, Trash2, Wallet } from "lucide-react";
 import { Frame, PageTitle } from "@/components/Frame";
 import { MascotIcon } from "@/components/mascots/Mascots";
 import { SantaList } from "@/components/scenes/SantaList";
 import { formatDate } from "@/lib/mail";
 import { participantsOf, santaByOrganizerToken } from "@/lib/queries";
 import { MAX_PARTICIPANTS } from "@/lib/validation";
-import { AddParticipantForm, DrawButton } from "./Controls";
-import { removeParticipant, resendMail } from "./actions";
+import { AddParticipantForm, DrawButton, ReminderButton } from "./Controls";
+import { removeParticipant } from "./actions";
 import { EditEvent } from "./EditEvent";
 import { Remember } from "./Remember";
 
@@ -76,11 +76,7 @@ async function Dashboard({ params }: { params: Promise<{ token: string }> }) {
                     {drawn && <div className="mt-1 sm:mt-0"><Status p={p} drawn={drawn} /></div>}
                   </div>
                   {drawn ? (
-                    <form action={resendMail.bind(null, token, p.id)}>
-                      <button aria-label={`Renvoyer l'e-mail à ${p.name}`} title="Renvoyer" className="flex h-10 w-10 items-center justify-center rounded-full text-or-pale/70 hover:bg-white/10 hover:text-neige">
-                        <RotateCw size={18} strokeWidth={1.5} aria-hidden="true" />
-                      </button>
-                    </form>
+                    <ReminderButton token={token} participantId={p.id} name={p.name} failed={!p.emailSentAt} />
                   ) : (
                     <form action={removeParticipant.bind(null, token, p.id)}>
                       <button aria-label={`Retirer ${p.name}`} className="flex h-10 w-10 items-center justify-center rounded-full text-or-pale/70 hover:bg-white/10 hover:text-neige">
@@ -101,11 +97,11 @@ async function Dashboard({ params }: { params: Promise<{ token: string }> }) {
           <div className="rounded-3xl border border-or-pale/20 bg-white/5 p-6 text-center">
             <p className="font-script text-3xl text-or">Le tirage est fait !</p>
             {unsent > 0 ? (
-              <p role="alert" className="mt-2 font-semibold text-[#ffb3bd]">{unsent} e-mail(s) n&rsquo;ont pas pu partir : utilise le bouton ↻ sur les lignes concernées.</p>
+              <p role="alert" className="mt-2 font-semibold text-[#ffb3bd]">{unsent} e-mail(s) n&rsquo;ont pas pu partir : utilise le bouton « Renvoyer » sur les lignes concernées.</p>
             ) : (
               <p role="status" className="mt-2 text-neige">Chaque participant a reçu son e-mail.</p>
             )}
-            <p className="mt-2 text-sm text-or-pale/60">Les attributions restent secrètes, même pour toi. ↻ envoie un nouveau lien (l&rsquo;ancien cesse de fonctionner).</p>
+            <p className="mt-2 text-sm text-or-pale/60">Les attributions restent secrètes, même pour toi. « Rappel » renvoie à la personne un nouveau lien vers son espace, sans dévoiler le tirage (l&rsquo;ancien lien cesse de fonctionner).</p>
           </div>
         ) : (
           <div className="grid justify-items-center gap-2 text-center">

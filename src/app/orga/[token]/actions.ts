@@ -4,7 +4,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { assignment, db, participant, santa } from "@/db";
 import { drawCycle } from "@/lib/draw";
-import { appUrl, participantMail, sendMail } from "@/lib/mail";
+import { appUrl, participantMail, reminderMail, sendMail } from "@/lib/mail";
 import { participantsOf, santaByOrganizerToken } from "@/lib/queries";
 import { hashToken, newToken } from "@/lib/tokens";
 import { eventSchema, fieldErrors, MAX_PARTICIPANTS, participantSchema, type FieldErrors } from "@/lib/validation";
@@ -98,15 +98,35 @@ export async function runDraw(token: string, _prev: ActionState): Promise<Action
     : { ok: "Tirage fait ! Chaque participant a reçu son e-mail." };
 }
 
-export async function resendMail(token: string, participantId: string): Promise<void> {
+export type ReminderState = { status?: "sent" | "error"; message?: string };
+
+/**
+ * Sends a participant a fresh link to their space. Links are only stored hashed, so a new one is issued
+ * (the previous one stops working). If the mail fails, the previous link is restored so nothing is lost.
+ * Someone whose draw mail never left gets that mail; everyone else gets a reminder that does not reveal the draw.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- signature required by useActionState
+export async function sendReminder(token: string, participantId: string, _prev: ReminderState): Promise<ReminderState> {
   const s = await authorize(token);
-  if (!s.drawnAt) throw new Error("Tirage pas encore fait");
+  if (!s.drawnAt) return { status: "error", message: "Le tirage n'est pas encore fait." };
   const [p] = await db().select().from(participant).where(and(eq(participant.id, participantId), eq(participant.santaId, s.id))).limit(1);
-  if (!p) throw new Error("Participant introuvable");
-  // Only hashes are stored, so resending means issuing a new link (the previous one stops working).
+  if (!p) return { status: "error", message: "Participant introuvable." };
+
   const playerToken = newToken();
-  await db().update(participant).set({ tokenHash: hashToken(playerToken), emailSentAt: null }).where(eq(participant.id, p.id));
-  await sendMail({ to: p.email, ...mailFor(s, p, playerToken) });
+  const url = `${appUrl()}/cadeau/${playerToken}`;
+  const content = p.emailSentAt
+    ? reminderMail({ santaName: s.name, participantName: p.name, organizerName: s.organizerName, exchangeDate: s.exchangeDate, budget: s.budget, currency: s.currency, url })
+    : mailFor(s, p, playerToken);
+  await db().update(participant).set({ tokenHash: hashToken(playerToken) }).where(eq(participant.id, p.id));
+  try {
+    await sendMail({ to: p.email, ...content });
+  } catch (e) {
+    console.error("Rappel non envoyé", e);
+    // Only roll back our own link, in case another send replaced it meanwhile.
+    await db().update(participant).set({ tokenHash: p.tokenHash }).where(and(eq(participant.id, p.id), eq(participant.tokenHash, hashToken(playerToken))));
+    return { status: "error", message: "L'e-mail n'a pas pu partir. Réessaie dans un instant." };
+  }
   await db().update(participant).set({ emailSentAt: new Date() }).where(eq(participant.id, p.id));
   revalidatePath(`/orga/${token}`);
+  return { status: "sent", message: p.emailSentAt ? "Rappel envoyé" : "E-mail envoyé" };
 }
