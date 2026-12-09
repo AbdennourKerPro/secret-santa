@@ -28,9 +28,12 @@ async function main() {
     });
     return;
   }
-  if (command !== "invite" || !args.length) throw new Error("Utilise preview <UUID> ou invite <UUID> <adresse...> [--resend].");
-  if (!accountsEnabled()) throw new Error("Active SANTA_ACCOUNTS=pilot ou on pour inviter.");
-  const emails = [...new Set(args.filter((arg) => arg !== "--resend").map((arg) => emailSchema.parse(arg)))];
+  if ((command !== "approve" && command !== "invite") || !args.length) {
+    throw new Error("Commandes disponibles : preview <UUID>, approve <UUID> <adresse...> ou invite <UUID> <adresse...> [--resend].");
+  }
+  const send = command === "invite";
+  if (send && !accountsEnabled()) throw new Error("Active SANTA_ACCOUNTS=pilot ou on pour inviter.");
+  const emails = [...new Set(args.filter((arg) => !send || arg !== "--resend").map((arg) => emailSchema.parse(arg)))];
   if (!emails.length) throw new Error("Indique au moins une adresse validée.");
   const rows = await previewMigration(event);
   for (const email of emails) {
@@ -40,6 +43,10 @@ async function main() {
   }
   for (const email of emails) {
     if (!await approveHistorical(event, email)) throw new Error("Le périmètre a changé. Relance la prévisualisation.");
+    if (!send) {
+      console.log(`${email} : autorisée. Demande le lien depuis « Activer mon compte ».`);
+      continue;
+    }
     const status = await deliverInvitation(event, email, args.includes("--resend"));
     console.log(email, status);
     if (status === "failed") process.exitCode = 1;

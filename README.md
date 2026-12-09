@@ -29,13 +29,21 @@ Pour tester les comptes sans envoi externe, utiliser `SANTA_ACCOUNTS=on`, `APP_U
 
 ```bash
 npm run accounts -- preview UUID_EVENEMENT
+npm run accounts -- approve UUID_EVENEMENT pilote@example.com
+```
+
+`approve` utilise uniquement `DATABASE_URL`. Après approbation, la personne choisit « Activer mon compte » sur le site et demande son lien avec l’adresse inscrite à l’événement. Le site envoie le mail via Resend. Si un compte existe déjà pour cette adresse, il est rattaché immédiatement.
+
+Pour envoyer les invitations directement depuis le terminal, configurer les variables de production mentionnées ci-dessus et utiliser `invite`.
+
+```bash
 npm run accounts -- invite UUID_EVENEMENT pilote@example.com
 npm run accounts -- invite UUID_EVENEMENT personne1@example.com personne2@example.com
 ```
 
 Le pilote se connecte sur un second appareil et vérifie tous ses rôles. La commande `invite` approuve les rôles pour les seules adresses listées. Une nouvelle exécution reprend une tentative échouée encore valable. Ajouter `--resend` pour renouveler un envoi expiré ou renvoyer après succès. La prévisualisation distingue l’acceptation par le transport et le rattachement effectif. Utiliser le tableau de bord Resend pour contrôler la livraison. Le rattachement réutilise les UUID du tirage et ne modifie ni les lettres, ni les conversations, ni l’ouverture des cadeaux.
 
-Passer à `SANTA_ACCOUNTS=on` et redéployer pour afficher la connexion à la racine. En cas d’incident, revenir à `pilot` pour restaurer l’accueil historique ou retirer la variable et redéployer pour couper les comptes. Les anciens liens restent utilisables. Les événements créés par compte peuvent aussi être retrouvés via la récupération organisateur historique si nécessaire. Pour purger les sessions, liens et compteurs expirés, lancer `npm run accounts -- cleanup` avec la base cible.
+Passer à `SANTA_ACCOUNTS=on` et redéployer pour afficher « Connexion » et « Activer mon compte » à la racine. Une personne déjà connectée accède directement à « Mes Secret Santa ». En cas d’incident, revenir à `pilot` pour restaurer l’accueil historique ou retirer la variable et redéployer pour couper les comptes. Les anciens liens restent utilisables. Les événements créés par compte peuvent aussi être retrouvés via la récupération organisateur historique si nécessaire. Pour purger les sessions, liens et compteurs expirés, lancer `npm run accounts -- cleanup` avec la base cible.
 
 Le secret des liens de compte est dans le fragment de l’URL. Le navigateur le transmet lors de la vérification, puis le formulaire le consomme à la confirmation. Garder désactivés la capture des corps de requête de compte et le suivi de clic pour ces messages.
 
