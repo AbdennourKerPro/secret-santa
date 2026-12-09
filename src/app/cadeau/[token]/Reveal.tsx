@@ -1,5 +1,7 @@
 "use client";
 
+import type { EventAccess } from "@/lib/account/event-access";
+
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import { MascotIcon } from "@/components/mascots/Mascots";
@@ -10,28 +12,43 @@ import { useReveal } from "./RevealState";
  * The gift box that opens on the participant's very first visit. Once the server has recorded
  * opened_at, later visits go straight to the name, without the box.
  */
-export function Reveal({ token, receiverName, alreadyOpened }: { token: string; receiverName: string; alreadyOpened: boolean }) {
+export function Reveal({ access, initialReceiver }: { access: EventAccess; initialReceiver: string | null }) {
   // Initial state only: when the server re-renders after the first opening, the animation keeps going.
-  const [open, setOpen] = useState(alreadyOpened);
-  const [animated] = useState(!alreadyOpened);
+  const [receiverName, setReceiverName] = useState(initialReceiver);
+  const [animated] = useState(!initialReceiver);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState(false);
   const { setRevealed } = useReveal();
   const reduce = useReducedMotion();
   const dur = reduce || !animated ? 0.2 : 1.2;
 
-  const unwrap = () => {
-    setOpen(true);
-    // Show the menu once the opening is saved, so its pages agree the gift is open.
-    markOpened(token).catch(() => {}).finally(() => setRevealed(true));
+  const unwrap = async () => {
+    setPending(true);
+    setError(false);
+    try {
+      const name = await markOpened(access);
+      if (!name) {
+        setError(true);
+        return;
+      }
+      setReceiverName(name);
+      setRevealed(true);
+    } catch {
+      setError(true);
+    } finally {
+      setPending(false);
+    }
   };
 
   return (
     <div className={`flex w-full flex-col items-center justify-center text-center ${animated ? "min-h-[380px]" : "min-h-[300px]"}`}>
       <AnimatePresence mode="wait">
-        {!open ? (
+        {!receiverName ? (
           <motion.button
             key="box"
             type="button"
             onClick={unwrap}
+            disabled={pending}
             exit={{ opacity: 0, transition: { duration: reduce ? 0.15 : 0.5, delay: reduce ? 0 : 0.7 } }}
             className="group flex flex-col items-center gap-5"
             aria-label="Ouvre ton cadeau pour découvrir ton destinataire"
@@ -51,7 +68,7 @@ export function Reveal({ token, receiverName, alreadyOpened }: { token: string; 
                 <span className="absolute right-0 top-1 h-6 w-8 rotate-[18deg] rounded-full border-4 border-or" />
               </span>
             </span>
-            <span className="inline-flex h-14 items-center rounded-full bg-neige px-8 text-lg font-semibold text-rouge-profond shadow-[0_10px_40px_-10px_rgba(255,59,78,0.8)] transition group-hover:-translate-y-0.5 group-hover:bg-or-pale">Ouvre ton cadeau</span>
+            <span className="inline-flex h-14 items-center rounded-full bg-neige px-8 text-lg font-semibold text-rouge-profond shadow-[0_10px_40px_-10px_rgba(255,59,78,0.8)] transition group-hover:-translate-y-0.5 group-hover:bg-or-pale">{pending ? "Ouverture…" : "Ouvre ton cadeau"}</span>
           </motion.button>
         ) : (
           <motion.div
@@ -72,6 +89,7 @@ export function Reveal({ token, receiverName, alreadyOpened }: { token: string; 
           </motion.div>
         )}
       </AnimatePresence>
+      {error && <p role="alert" className="mt-4 text-or-pale">Impossible d’ouvrir le cadeau. Réessaie dans un instant.</p>}
     </div>
   );
 }

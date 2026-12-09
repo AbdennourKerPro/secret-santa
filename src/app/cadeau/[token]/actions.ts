@@ -3,9 +3,10 @@
 import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { assignment, db, message, participant, santa, wishlist } from "@/db";
-import { messageMail, sendMail } from "@/lib/mail";
-import { participantByToken } from "@/lib/queries";
-import { hashToken } from "@/lib/tokens";
+import { appUrl, messageMail, sendMail } from "@/lib/mail";
+import { giftAccessPath, participantAccess, type EventAccess } from "@/lib/account/event-access";
+import { accountsEnabled, giftPath } from "@/lib/account/config";
+import { receiverOf } from "@/lib/queries";
 import { fieldErrors, MAX_THREAD_MESSAGES, messageSchema, wishlistSchema, type FieldErrors } from "@/lib/validation";
 
 const MAIL_INTERVAL_MS = 24 * 60 * 60_000;
@@ -16,30 +17,29 @@ export type ActionState = { ok?: string; error?: string; errors?: FieldErrors; a
  * Records the first time a participant opens their gift: the organizer sees "a ouvert son cadeau",
  * and later visits skip the gift-box animation.
  */
-export async function markOpened(token: string): Promise<void> {
+export async function markOpened(access: EventAccess): Promise<string | null> {
+  const { p, s } = await participantAccess(access);
+  if (!s.drawnAt) return null;
+  const receiver = await receiverOf(p.id);
+  if (!receiver) return null;
   await db()
     .update(participant)
     .set({ openedAt: new Date() })
-    .where(and(eq(participant.tokenHash, hashToken(token)), isNull(participant.openedAt)));
-  revalidatePath(`/cadeau/${token}`, "layout");
+    .where(and(eq(participant.id, p.id), isNull(participant.openedAt)));
+  revalidatePath(giftAccessPath(access), "layout");
+  return receiver.name;
 }
 
-// Every action re-checks the personal token and that the draw happened.
-async function authorize(token: string) {
-  const found = await participantByToken(token);
-  if (!found || !found.s.drawnAt) throw new Error("Lien invalide");
-  return found;
-}
-
-export async function saveWishlist(token: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
-  const { p } = await authorize(token);
+export async function saveWishlist(access: EventAccess, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { p, s } = await participantAccess(access);
+  if (!s.drawnAt || !p.openedAt) return { error: "Ouvre ton cadeau pour acc?der ? ta liste." };
   const parsed = wishlistSchema.safeParse({ content: formData.get("content") ?? "" });
   if (!parsed.success) return { errors: fieldErrors(parsed.error), at: Date.now() };
   await db()
     .insert(wishlist)
     .values({ participantId: p.id, content: parsed.data.content })
     .onConflictDoUpdate({ target: wishlist.participantId, set: { content: parsed.data.content, updatedAt: new Date() } });
-  revalidatePath(`/cadeau/${token}`, "layout");
+  revalidatePath(giftAccessPath(access), "layout");
   return { ok: "Ta liste est enregistrée. Ton Père Noël secret peut la lire.", at: Date.now() };
 }
 
@@ -47,8 +47,9 @@ export async function saveWishlist(token: string, _prev: ActionState, formData: 
  * "out": I am the giver and write to the person I drew. "in": I am the receiver and answer my secret Santa.
  * The thread is always keyed by the giver, so the receiver never learns who it is.
  */
-export async function sendMessage(token: string, role: "out" | "in", _prev: ActionState, formData: FormData): Promise<ActionState> {
-  const { p, s } = await authorize(token);
+export async function sendMessage(access: EventAccess, role: "out" | "in", _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { p, s } = await participantAccess(access);
+  if (!s.drawnAt || !p.openedAt || (role !== "out" && role !== "in")) return { error: "Conversation indisponible." };
   const parsed = messageSchema.safeParse({ body: formData.get("body") ?? "" });
   if (!parsed.success) return { errors: fieldErrors(parsed.error), at: Date.now() };
 
@@ -79,14 +80,15 @@ export async function sendMessage(token: string, role: "out" | "in", _prev: Acti
 
   if (shouldMail) {
     const [other] = await db()
-      .select({ name: participant.name, email: participant.email })
+      .select({ name: participant.name, email: participant.email, accountId: participant.accountId })
       .from(participant)
       .where(eq(participant.id, fromGiver ? a.receiverId : a.giverId))
       .limit(1);
     if (other) {
       const [ev] = await db().select({ name: santa.name }).from(santa).where(eq(santa.id, s.id)).limit(1);
       try {
-        await sendMail({ to: other.email, ...messageMail({ santaName: ev?.name ?? s.name, toName: other.name, fromGiver, senderName: p.name }) });
+        await sendMail({ to: other.email, ...messageMail({ santaName: ev?.name ?? s.name, toName: other.name, fromGiver, senderName: p.name, url: accountsEnabled() && other.accountId
+          ? appUrl() + giftPath(s.id) + (fromGiver ? "/pere-noel" : "/tire-au-sort") : undefined }) });
       } catch (err) {
         console.error("Mail de notification non envoyé", err); // the message itself is saved
         // The mail did not go out: free the daily slot so the next message can try again.
@@ -94,6 +96,6 @@ export async function sendMessage(token: string, role: "out" | "in", _prev: Acti
       }
     }
   }
-  revalidatePath(`/cadeau/${token}`, "layout");
+  revalidatePath(giftAccessPath(access), "layout");
   return { ok: "Envoyé.", at: Date.now() };
 }

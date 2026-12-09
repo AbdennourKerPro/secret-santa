@@ -1,33 +1,34 @@
 "use server";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { assignment, db, participant, santa } from "@/db";
 import { drawCycle } from "@/lib/draw";
 import { appUrl, participantMail, reminderMail, sendMail } from "@/lib/mail";
-import { participantsOf, santaByOrganizerToken } from "@/lib/queries";
+import { inTransaction } from "@/db/transaction";
+import { accountsEnabled, giftPath } from "@/lib/account/config";
+import { organizerAccess, organizerAccessPath, type EventAccess } from "@/lib/account/event-access";
+import { approveInvitation, deliverInvitation } from "@/lib/account/invitations";
+import { lockEmail } from "@/lib/account/store";
 import { hashToken, newToken } from "@/lib/tokens";
 import { eventSchema, fieldErrors, MAX_PARTICIPANTS, participantSchema, type FieldErrors } from "@/lib/validation";
 
 export type ActionState = { ok?: string; error?: string; errors?: FieldErrors; values?: Record<string, string> };
 
-// Every action re-checks the organizer token: pages being private is not enough.
-async function authorize(token: string) {
-  const s = await santaByOrganizerToken(token);
-  if (!s) throw new Error("Lien invalide");
-  return s;
+function playerUrl(id: string, accountId: string | null, token: string) {
+  return appUrl() + (accountsEnabled() && accountId ? giftPath(id) : "/cadeau/" + token);
 }
 
-function mailFor(s: typeof santa.$inferSelect, p: { name: string }, playerToken: string) {
+function mailFor(s: typeof santa.$inferSelect, p: { name: string }, url: string) {
   return participantMail({
     santaName: s.name, participantName: p.name, organizerName: s.organizerName, exchangeDate: s.exchangeDate,
-    budget: s.budget, currency: s.currency, message: s.message, url: `${appUrl()}/cadeau/${playerToken}`,
+    budget: s.budget, currency: s.currency, message: s.message, url, accountAccess: url.includes("/evenements/"),
   });
 }
 
 /** Name, date, budget and message stay editable after the draw: participants read them live on their page. */
-export async function updateEvent(token: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
-  const s = await authorize(token);
+export async function updateEvent(access: EventAccess, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const s = await organizerAccess(access);
   const input = {
     name: String(formData.get("name") ?? ""),
     exchangeDate: String(formData.get("exchangeDate") ?? ""),
@@ -37,62 +38,86 @@ export async function updateEvent(token: string, _prev: ActionState, formData: F
   const parsed = eventSchema.safeParse(input);
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values: input }; // React resets the form: send back what was typed
   await db().update(santa).set(parsed.data).where(eq(santa.id, s.id));
-  revalidatePath(`/orga/${token}`);
+  revalidatePath(organizerAccessPath(access));
   return { ok: "Informations mises à jour." };
 }
 
-export async function addParticipant(token: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
-  const s = await authorize(token);
+export async function addParticipant(access: EventAccess, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const s = await organizerAccess(access);
   if (s.drawnAt) return { error: "Le tirage est déjà fait : on ne peut plus ajouter de participants." };
   const parsed = participantSchema.safeParse({ name: formData.get("name") ?? "", email: formData.get("email") ?? "" });
   if (!parsed.success) return { errors: fieldErrors(parsed.error) };
-  const existing = await participantsOf(s.id);
-  if (existing.length >= MAX_PARTICIPANTS) return { error: `${MAX_PARTICIPANTS} participants maximum.` };
-  if (existing.some((p) => p.email === parsed.data.email)) return { errors: { email: ["Cette adresse est déjà dans la liste."] } };
-  await db().insert(participant).values({ santaId: s.id, ...parsed.data });
-  revalidatePath(`/orga/${token}`);
+  const { email, name } = parsed.data;
+  const enabled = accountsEnabled();
+  const added = await inTransaction(async (tx) => {
+    if (enabled) await lockEmail(tx, email);
+    const [event] = await tx.select().from(santa).where(eq(santa.id, s.id)).for("update");
+    if (!event || event.drawnAt) return { error: "Le tirage est déjà fait." };
+    const existing = await tx.select().from(participant).where(eq(participant.santaId, s.id));
+    if (existing.length >= MAX_PARTICIPANTS) return { error: "Nombre maximum de participants atteint." };
+    if (existing.some((p) => p.email.trim().toLowerCase() === email)) return { errors: { email: ["Cette adresse est déjà dans la liste."] } };
+    const [player] = await tx.insert(participant).values({ santaId: s.id, email, name }).returning();
+    if (enabled) {
+      await approveInvitation(tx, {
+        santaId: s.id, email, participantId: player.id,
+        organizer: !!event.organizerAccountId && event.organizerEmail.trim().toLowerCase() === email,
+      });
+    }
+    return { player };
+  });
+  if (!added.player) return added;
+  if (enabled) {
+    try {
+      if (await deliverInvitation(s.id, email, true) === "failed") throw new Error();
+    } catch {
+      revalidatePath(organizerAccessPath(access));
+      return { error: "Participant ajouté. L’invitation au compte n’a pas pu être envoyée. La personne peut demander un lien depuis la page de connexion." };
+    }
+  }
+  revalidatePath(organizerAccessPath(access));
   return { ok: `${parsed.data.name} ajouté(e).` };
 }
 
-export async function removeParticipant(token: string, participantId: string): Promise<void> {
-  const s = await authorize(token);
+export async function removeParticipant(access: EventAccess, participantId: string): Promise<void> {
+  const s = await organizerAccess(access);
   if (s.drawnAt) throw new Error("Tirage déjà fait");
-  await db().delete(participant).where(and(eq(participant.id, participantId), eq(participant.santaId, s.id)));
-  revalidatePath(`/orga/${token}`);
+  await inTransaction(async (tx) => {
+    const [event] = await tx.select().from(santa).where(eq(santa.id, s.id)).for("update");
+    if (!event || event.drawnAt) throw new Error("Tirage déjà fait");
+    await tx.delete(participant).where(and(eq(participant.id, participantId), eq(participant.santaId, s.id)));
+  });
+  revalidatePath(organizerAccessPath(access));
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- signature required by useActionState
-export async function runDraw(token: string, _prev: ActionState): Promise<ActionState> {
-  const s = await authorize(token);
-  const people = await participantsOf(s.id);
-  if (people.length < 3) return { error: "Il faut au moins 3 participants pour lancer le tirage." };
-
-  // Claim the draw atomically so a double click or two tabs cannot draw twice.
-  const claimed = await db().update(santa).set({ drawnAt: new Date() }).where(and(eq(santa.id, s.id), isNull(santa.drawnAt))).returning({ id: santa.id });
-  if (!claimed.length) return { error: "Le tirage a déjà été lancé." };
-
-  const pairs = drawCycle(people.map((p) => p.id));
-  const tokens = new Map(people.map((p) => [p.id, newToken()]));
-  try {
-    await db().batch([
-      db().insert(assignment).values(pairs.map((x) => ({ santaId: s.id, giverId: x.giverId, receiverId: x.receiverId }))),
-      ...people.map((p) => db().update(participant).set({ tokenHash: hashToken(tokens.get(p.id)!) }).where(eq(participant.id, p.id))),
-    ]);
-  } catch (e) {
-    await db().update(santa).set({ drawnAt: null }).where(eq(santa.id, s.id));
-    console.error("Tirage annulé", e);
-    return { error: "Le tirage a échoué, rien n'a été enregistré. Réessaie." };
-  }
+export async function runDraw(access: EventAccess, _prev: ActionState): Promise<ActionState> {
+  const s = await organizerAccess(access);
+  const draw = await inTransaction(async (tx) => {
+    const [event] = await tx.select().from(santa).where(eq(santa.id, s.id)).for("update");
+    if (!event || event.drawnAt) return { error: "Le tirage a déjà été lancé." };
+    const people = await tx.select().from(participant).where(eq(participant.santaId, s.id)).orderBy(participant.createdAt);
+    if (people.length < 3) return { error: "Il faut au moins 3 participants pour lancer le tirage." };
+    const pairs = drawCycle(people.map((p) => p.id));
+    const tokens = new Map(people.map((p) => [p.id, newToken()]));
+    await tx.insert(assignment).values(pairs.map((pair) => ({ santaId: s.id, ...pair })));
+    for (const p of people) {
+      await tx.update(participant).set({ tokenHash: hashToken(tokens.get(p.id)!) }).where(eq(participant.id, p.id));
+    }
+    await tx.update(santa).set({ drawnAt: new Date() }).where(eq(santa.id, s.id));
+    return { people, tokens };
+  }).catch(() => ({ error: "Le tirage a échoué. Vérifie son état avant de réessayer." } as const));
+  if (!("people" in draw) || !draw.people) return { error: draw.error };
+  const { people, tokens } = draw;
 
   const results = await Promise.allSettled(
     people.map(async (p) => {
-      await sendMail({ to: p.email, ...mailFor(s, p, tokens.get(p.id)!) });
+      await sendMail({ to: p.email, ...mailFor(s, p, playerUrl(s.id, p.accountId, tokens.get(p.id)!)) });
       await db().update(participant).set({ emailSentAt: new Date() }).where(eq(participant.id, p.id));
     }),
   );
   const failed = results.filter((r) => r.status === "rejected").length;
   results.forEach((r) => r.status === "rejected" && console.error("Mail participant non envoyé", r.reason));
-  revalidatePath(`/orga/${token}`);
+  revalidatePath(organizerAccessPath(access));
   return failed
     ? { error: `Tirage fait, mais ${failed} e-mail(s) n'ont pas pu partir. Utilise « Renvoyer » sur les lignes concernées.` }
     : { ok: "Tirage fait ! Chaque participant a reçu son e-mail." };
@@ -106,27 +131,28 @@ export type ReminderState = { status?: "sent" | "error"; message?: string };
  * Someone whose draw mail never left gets that mail; everyone else gets a reminder that does not reveal the draw.
  */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- signature required by useActionState
-export async function sendReminder(token: string, participantId: string, _prev: ReminderState): Promise<ReminderState> {
-  const s = await authorize(token);
+export async function sendReminder(access: EventAccess, participantId: string, _prev: ReminderState): Promise<ReminderState> {
+  const s = await organizerAccess(access);
   if (!s.drawnAt) return { status: "error", message: "Le tirage n'est pas encore fait." };
   const [p] = await db().select().from(participant).where(and(eq(participant.id, participantId), eq(participant.santaId, s.id))).limit(1);
   if (!p) return { status: "error", message: "Participant introuvable." };
 
   const playerToken = newToken();
-  const url = `${appUrl()}/cadeau/${playerToken}`;
+  const accountAccess = accountsEnabled() && !!p.accountId;
+  const url = playerUrl(s.id, p.accountId, playerToken);
   const content = p.emailSentAt
-    ? reminderMail({ santaName: s.name, participantName: p.name, organizerName: s.organizerName, exchangeDate: s.exchangeDate, budget: s.budget, currency: s.currency, url })
-    : mailFor(s, p, playerToken);
-  await db().update(participant).set({ tokenHash: hashToken(playerToken) }).where(eq(participant.id, p.id));
+    ? reminderMail({ santaName: s.name, participantName: p.name, organizerName: s.organizerName, exchangeDate: s.exchangeDate, budget: s.budget, currency: s.currency, url, accountAccess })
+    : mailFor(s, p, url);
+  if (!accountAccess) await db().update(participant).set({ tokenHash: hashToken(playerToken) }).where(eq(participant.id, p.id));
   try {
     await sendMail({ to: p.email, ...content });
   } catch (e) {
     console.error("Rappel non envoyé", e);
     // Only roll back our own link, in case another send replaced it meanwhile.
-    await db().update(participant).set({ tokenHash: p.tokenHash }).where(and(eq(participant.id, p.id), eq(participant.tokenHash, hashToken(playerToken))));
+    if (!accountAccess) await db().update(participant).set({ tokenHash: p.tokenHash }).where(and(eq(participant.id, p.id), eq(participant.tokenHash, hashToken(playerToken))));
     return { status: "error", message: "L'e-mail n'a pas pu partir. Réessaie dans un instant." };
   }
   await db().update(participant).set({ emailSentAt: new Date() }).where(eq(participant.id, p.id));
-  revalidatePath(`/orga/${token}`);
+  revalidatePath(organizerAccessPath(access));
   return { status: "sent", message: p.emailSentAt ? "Rappel envoyé" : "E-mail envoyé" };
 }

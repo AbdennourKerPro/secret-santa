@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "files": [
+          "src/lib/mail.ts"
+        ],
+        "createdAt": "2026-12-09T20:33:48.314Z",
+        "reason": "Agent: Arial is the existing system font in the HTML email template, which intentionally uses no web fonts."
+      }
+    ]
+  }
+}

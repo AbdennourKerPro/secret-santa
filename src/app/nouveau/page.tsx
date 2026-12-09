@@ -1,3 +1,7 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { accountHomeEnabled } from "@/lib/account/config";
+import { currentAccount } from "@/lib/account/session";
 import { Frame, PageTitle } from "@/components/Frame";
 import { ElfWorkshop } from "@/components/scenes/ElfWorkshop";
 import { CreateForm } from "./CreateForm";
@@ -12,8 +16,14 @@ export default function NewSanta() {
           <PageTitle kicker="On emballe ?">Nouveau Secret Santa</PageTitle>
           <ElfWorkshop className="mx-auto mt-6 w-full max-w-[360px] lg:max-w-[460px]" />
         </div>
-        <CreateForm />
+        <Suspense fallback={<p className="text-or-pale">Chargement?</p>}><OrganizerForm /></Suspense>
       </main>
     </Frame>
   );
+}
+
+async function OrganizerForm() {
+  const owner = await currentAccount();
+  if (accountHomeEnabled() && !owner) redirect("/compte/inscription");
+  return <CreateForm verifiedEmail={owner?.email} />;
 }

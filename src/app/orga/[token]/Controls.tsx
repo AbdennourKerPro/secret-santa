@@ -1,12 +1,14 @@
 "use client";
 
+import type { EventAccess } from "@/lib/account/event-access";
+
 import { useActionState } from "react";
 import { BellRing, Check, CircleAlert, LoaderCircle, Plus } from "lucide-react";
 import { inputClass, Notice, SubmitButton } from "@/components/Field";
 import { addParticipant, runDraw, sendReminder, type ActionState, type ReminderState } from "./actions";
 
-export function AddParticipantForm({ token }: { token: string }) {
-  const [state, action, pending] = useActionState<ActionState, FormData>(addParticipant.bind(null, token), {});
+export function AddParticipantForm({ access }: { access: EventAccess }) {
+  const [state, action, pending] = useActionState<ActionState, FormData>(addParticipant.bind(null, access), {});
   const e = state.errors ?? {};
   return (
     <form action={action} className="grid gap-3" noValidate key={state.ok ?? "form"}>
@@ -37,8 +39,8 @@ export function AddParticipantForm({ token }: { token: string }) {
   );
 }
 
-export function DrawButton({ token, count }: { token: string; count: number }) {
-  const [state, action, pending] = useActionState<ActionState, FormData>(runDraw.bind(null, token), {});
+export function DrawButton({ access, count }: { access: EventAccess; count: number }) {
+  const [state, action, pending] = useActionState<ActionState, FormData>(runDraw.bind(null, access), {});
   return (
     <form
       action={action}
@@ -54,8 +56,8 @@ export function DrawButton({ token, count }: { token: string; count: number }) {
 }
 
 /** One per participant once the draw is done: mails them their access link again, with live feedback. */
-export function ReminderButton({ token, participantId, name, failed }: { token: string; participantId: string; name: string; failed: boolean }) {
-  const [state, action, pending] = useActionState<ReminderState, FormData>(sendReminder.bind(null, token, participantId), {});
+export function ReminderButton({ access, participantId, name, failed }: { access: EventAccess; participantId: string; name: string; failed: boolean }) {
+  const [state, action, pending] = useActionState<ReminderState, FormData>(sendReminder.bind(null, access, participantId), {});
   const sent = !pending && state.status === "sent";
   const error = !pending && state.status === "error";
   const label = failed ? "Renvoyer" : "Rappel";

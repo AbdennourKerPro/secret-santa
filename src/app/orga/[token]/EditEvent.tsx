@@ -1,11 +1,13 @@
 "use client";
 
+import type { EventAccess } from "@/lib/account/event-access";
+
 import { useActionState, useState } from "react";
 import { Pencil } from "lucide-react";
 import { Field, inputClass, Notice, SubmitButton } from "@/components/Field";
 import { updateEvent, type ActionState } from "./actions";
 
-type Props = { token: string; name: string; exchangeDate: string; budget: number; message: string; drawn: boolean };
+type Props = { access: EventAccess; name: string; exchangeDate: string; budget: number; message: string; drawn: boolean };
 
 export function EditEvent(props: Props) {
   const [open, setOpen] = useState(false);
@@ -24,9 +26,9 @@ export function EditEvent(props: Props) {
   return <EditForm {...props} onClose={(didSave) => { setSaved(didSave); setOpen(false); }} />;
 }
 
-function EditForm({ token, name, exchangeDate, budget, message, drawn, onClose }: Props & { onClose: (saved: boolean) => void }) {
+function EditForm({ access, name, exchangeDate, budget, message, drawn, onClose }: Props & { onClose: (saved: boolean) => void }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(async (prev, fd) => {
-    const next = await updateEvent(token, prev, fd);
+    const next = await updateEvent(access, prev, fd);
     if (next.ok) onClose(true);
     return next;
   }, {});
