@@ -42,14 +42,30 @@ function layout(title: string, bodyHtml: string, button: { label: string; url: s
 </td></tr></table></td></tr></table></body></html>`;
 }
 
-export function organizerMail(p: { santaName: string; url: string }): Content {
+export function organizerMail(p: { santaName: string; url: string; accountAccess?: boolean }): Content {
+  const instruction = p.accountAccess ? "Retrouve ton tableau de bord depuis ton compte Secret Santa."
+    : "Garde ce lien : il te permet de gérer les participants et de lancer le tirage.";
   return {
     subject: `Ton Secret Santa « ${p.santaName} » est créé`,
-    html: layout("Secret Santa", `<p>Ton événement <strong>${esc(p.santaName)}</strong> est créé. Garde ce lien : il te permet de gérer les participants et de lancer le tirage.</p>`, {
+    html: layout("Secret Santa", `<p>Ton événement <strong>${esc(p.santaName)}</strong> est créé. ${instruction}</p>`, {
       label: "Ouvrir mon tableau de bord",
       url: p.url,
-    }),
-    text: `Ton événement « ${p.santaName} » est créé. Tableau de bord (lien secret) : ${p.url}`,
+    }, p.accountAccess ? "Connecte-toi avec ton adresse organisateur." : undefined),
+    text: `Ton événement « ${p.santaName} » est créé. ${instruction}\nTableau de bord : ${p.url}`,
+  };
+}
+
+export function accountMail(kind: "activate" | "reset" | "login", url: string): Content {
+  const label = kind === "login" ? "Me connecter"
+    : kind === "reset" ? "Réinitialiser mon mot de passe" : "Définir mon mot de passe";
+  const body = kind === "login" ? "Ouvre ton compte pour retrouver tes Secret Santa."
+    : kind === "reset" ? "Ce lien est utilisable une fois et expire dans 30 minutes."
+    : "Active ton compte pour retrouver tes Secret Santa. Ce lien expire dans 24 heures.";
+  const note = "Si tu n’attendais pas ce message, tu peux l’ignorer.";
+  return {
+    subject: `Secret Santa — ${label}`,
+    html: layout("Ton compte Secret Santa", `<p>${body}</p>`, { label, url }, note),
+    text: `${body}\n${label} : ${url}\n${note}`,
   };
 }
 
@@ -65,6 +81,7 @@ export function recoveryMail(events: { name: string; url: string }[]): Content {
 
 export function participantMail(p: {
   santaName: string; participantName: string; organizerName: string; exchangeDate: string; budget: number; currency: string; message: string; url: string;
+  accountAccess?: boolean;
 }): Content {
   const when = formatDate(p.exchangeDate);
   const msg = p.message ? `<p style="background:#fbf6ef;border-left:4px solid #d4a64a;padding:12px 16px;margin:16px 0">${esc(p.message)}</p>` : "";
@@ -73,8 +90,8 @@ export function participantMail(p: {
     html: layout(p.santaName, `<p>Bonjour ${esc(p.participantName)},</p>
 <p>${esc(p.organizerName)} t'invite au Secret Santa <strong>${esc(p.santaName)}</strong>. Le tirage est fait !</p>
 <p>Échange des cadeaux : <strong>${esc(when)}</strong><br>Budget : <strong>${p.budget}&nbsp;${esc(p.currency)}</strong></p>${msg}
-<p>Clique ci-dessous pour découvrir à qui tu offres un cadeau.</p>`, { label: "Découvrir mon destinataire", url: p.url }),
-    text: `Bonjour ${p.participantName}, le tirage du Secret Santa « ${p.santaName} » est fait. Échange le ${when}, budget ${p.budget} ${p.currency}.${p.message ? `\n${p.message}` : ""}\nDécouvre ton destinataire (lien secret) : ${p.url}`,
+<p>Clique ci-dessous pour découvrir à qui tu offres un cadeau.</p>`, { label: "Découvrir mon destinataire", url: p.url }, p.accountAccess ? "Connecte-toi pour ouvrir ton cadeau." : undefined),
+    text: `Bonjour ${p.participantName}, le tirage du Secret Santa « ${p.santaName} » est fait. Échange le ${when}, budget ${p.budget} ${p.currency}.${p.message ? `\n${p.message}` : ""}\nDécouvre ton destinataire : ${p.url}`,
   };
 }
 
@@ -82,17 +99,19 @@ export function participantMail(p: {
  * Heads-up for a new anonymous message. It never carries the text, the sender's name or a personal link
  * (links are only stored hashed): the reader returns through the link of their draw email.
  */
-export function messageMail(p: { santaName: string; toName: string; fromGiver: boolean; senderName: string }): Content {
+export function messageMail(p: { santaName: string; toName: string; fromGiver: boolean; senderName: string; url?: string }): Content {
   const who = p.fromGiver ? "Ton Père Noël secret" : p.senderName;
   const action = p.fromGiver ? "t'a écrit" : "t'a répondu";
   // Name of the entry in the participant's bottom menu that holds this conversation.
   const tab = p.fromGiver ? "Père Noël" : p.senderName;
+  const instruction = p.url ? "Connecte-toi pour ouvrir la conversation."
+    : `Pour le lire, rouvre ton lien personnel, celui du mail du tirage, et ouvre « ${tab} » dans le menu en bas de page.`;
   return {
     subject: `${who} ${action} (Secret Santa « ${p.santaName} »)`,
     html: layout("Un nouveau message", `<p>Bonjour ${esc(p.toName)},</p>
 <p><strong>${esc(who)}</strong> ${action} dans le Secret Santa <strong>${esc(p.santaName)}</strong>.</p>
-<p>Pour le lire, rouvre ton lien personnel, celui du mail du tirage, et ouvre « ${esc(tab)} » dans le menu en bas de page.</p>`, { label: "Ouvrir Secret Santa", url: appUrl() }, "Pour garder le secret, ce mail ne contient ni le message ni de lien personnel."),
-    text: `Bonjour ${p.toName}, ${who} ${action} dans le Secret Santa « ${p.santaName} ». Pour le lire, rouvre ton lien personnel (celui du mail du tirage) et ouvre « ${tab} » dans le menu en bas de page.`,
+<p>${esc(instruction)}</p>`, { label: "Ouvrir Secret Santa", url: p.url ?? appUrl() }, "Pour garder le secret, ce mail ne contient ni le message ni de lien personnel."),
+    text: `Bonjour ${p.toName}, ${who} ${action} dans le Secret Santa « ${p.santaName} ». ${instruction}${p.url ? `\n${p.url}` : ""}`,
   };
 }
 
@@ -102,6 +121,7 @@ export function messageMail(p: { santaName: string; toName: string; fromGiver: b
  */
 export function reminderMail(p: {
   santaName: string; participantName: string; organizerName: string; exchangeDate: string; budget: number; currency: string; url: string;
+  accountAccess?: boolean;
 }): Content {
   const when = formatDate(p.exchangeDate);
   return {
@@ -111,7 +131,7 @@ export function reminderMail(p: {
 <p>Échange des cadeaux : <strong>${esc(when)}</strong><br>Budget : <strong>${p.budget}&nbsp;${esc(p.currency)}</strong></p>
 <p>Voici ton lien d'accès à ton espace personnel : tu y retrouves la personne à qui tu offres un cadeau, ta liste au Père Noël et tes messages.</p>`,
     { label: "Ouvrir mon espace", url: p.url },
-    "Ce lien est personnel et secret : ne le transfère à personne. Il remplace les liens reçus précédemment."),
-    text: `Bonjour ${p.participantName}, petit rappel de la part de ${p.organizerName} pour le Secret Santa « ${p.santaName} ». Échange le ${when}, budget ${p.budget} ${p.currency}.\nTon espace personnel (lien secret, il remplace les précédents) : ${p.url}`,
+    p.accountAccess ? "Connecte-toi pour retrouver ton espace." : "Ce lien est personnel et secret : ne le transfère à personne. Il remplace les liens reçus précédemment."),
+    text: `Bonjour ${p.participantName}, petit rappel de la part de ${p.organizerName} pour le Secret Santa « ${p.santaName} ». Échange le ${when}, budget ${p.budget} ${p.currency}.\nTon espace personnel${p.accountAccess ? "" : " (lien secret, il remplace les précédents)"} : ${p.url}`,
   };
 }

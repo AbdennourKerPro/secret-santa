@@ -1,4 +1,38 @@
-import { boolean, index, integer, pgTable, text, timestamp, uuid, date } from "drizzle-orm/pg-core";
+import { boolean, foreignKey, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, date } from "drizzle-orm/pg-core";
+
+const time = (name: string) => timestamp(name, { withTimezone: true });
+
+export const account = pgTable("account", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  verifiedAt: time("verified_at").notNull().defaultNow(),
+  createdAt: time("created_at").notNull().defaultNow(),
+});
+
+export const accountSession = pgTable("account_session", {
+  tokenHash: text("token_hash").primaryKey(),
+  accountId: uuid("account_id").notNull().references(() => account.id, { onDelete: "cascade" }),
+  createdAt: time("created_at").notNull().defaultNow(),
+  expiresAt: time("expires_at").notNull(),
+}, (t) => [index("account_session_account_idx").on(t.accountId), index("account_session_expiry_idx").on(t.expiresAt)]);
+
+export const accountLink = pgTable("account_link", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  tokenHash: text("token_hash").notNull().unique(),
+  email: text("email").notNull(),
+  purpose: text("purpose", { enum: ["activate", "reset"] }).notNull(),
+  accountId: uuid("account_id").references(() => account.id, { onDelete: "cascade" }),
+  returnTo: text("return_to"),
+  expiresAt: time("expires_at").notNull(),
+  consumedAt: time("consumed_at"),
+}, (t) => [index("account_link_email_idx").on(t.email, t.purpose, t.expiresAt)]);
+
+export const accountRateLimit = pgTable("account_rate_limit", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  expiresAt: time("expires_at").notNull(),
+}, (t) => [index("account_rate_limit_expiry_idx").on(t.expiresAt)]);
 
 export const santa = pgTable("santa", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -10,9 +44,10 @@ export const santa = pgTable("santa", {
   organizerName: text("organizer_name").notNull(),
   organizerEmail: text("organizer_email").notNull(),
   organizerTokenHash: text("organizer_token_hash").notNull().unique(),
+  organizerAccountId: uuid("organizer_account_id").references(() => account.id, { onDelete: "set null" }),
   drawnAt: timestamp("drawn_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index("santa_organizer_account_idx").on(t.organizerAccountId)]);
 
 export const participant = pgTable(
   "participant",
@@ -22,12 +57,38 @@ export const participant = pgTable(
     name: text("name").notNull(),
     email: text("email").notNull(),
     tokenHash: text("token_hash").unique(),
+    accountId: uuid("account_id").references(() => account.id, { onDelete: "set null" }),
     emailSentAt: timestamp("email_sent_at", { withTimezone: true }),
     openedAt: timestamp("opened_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("participant_santa_idx").on(t.santaId)],
+  (t) => [
+    index("participant_santa_idx").on(t.santaId), index("participant_account_idx").on(t.accountId),
+    uniqueIndex("participant_event_account_idx").on(t.santaId, t.accountId),
+  ],
 );
+
+export const accountInvitation = pgTable("account_invitation", {
+  santaId: uuid("santa_id").notNull().references(() => santa.id, { onDelete: "cascade" }),
+  email: text("email").notNull(),
+  organizer: boolean("organizer").notNull().default(false),
+  participantId: uuid("participant_id").references(() => participant.id, { onDelete: "set null" }),
+}, (t) => [primaryKey({ columns: [t.santaId, t.email] }), index("account_invitation_email_idx").on(t.email)]);
+
+export const invitationDelivery = pgTable("invitation_delivery", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  santaId: uuid("santa_id").notNull(),
+  email: text("email").notNull(),
+  kind: text("kind", { enum: ["activate", "login"] }).notNull(),
+  status: text("status", { enum: ["pending", "failed", "sent"] }).notNull().default("pending"),
+  createdAt: time("created_at").notNull().defaultNow(),
+  expiresAt: time("expires_at").notNull(),
+  sentAt: time("sent_at"),
+}, (t) => [
+  index("invitation_delivery_scope_idx").on(t.santaId, t.email, t.createdAt),
+  foreignKey({ columns: [t.santaId, t.email], foreignColumns: [accountInvitation.santaId, accountInvitation.email],
+    name: "invitation_delivery_scope_fk" }).onDelete("cascade"),
+]);
 
 export const assignment = pgTable(
   "assignment",

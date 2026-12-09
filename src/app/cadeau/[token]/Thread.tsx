@@ -1,5 +1,7 @@
 "use client";
 
+import type { EventAccess } from "@/lib/account/event-access";
+
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef } from "react";
 import { Send } from "lucide-react";
@@ -9,10 +11,10 @@ import { area } from "./Wishlists";
 
 export type ChatMessage = { id: string; mine: boolean; body: string; when: string };
 
-export function Thread({ token, role, messages, theirLabel, empty }: {
-  token: string; role: "out" | "in"; messages: ChatMessage[]; theirLabel: string; empty: string;
+export function Thread({ access, role, messages, theirLabel, empty }: {
+  access: EventAccess; role: "out" | "in"; messages: ChatMessage[]; theirLabel: string; empty: string;
 }) {
-  const [state, action, pending] = useActionState<ActionState, FormData>(sendMessage.bind(null, token, role), {});
+  const [state, action, pending] = useActionState<ActionState, FormData>(sendMessage.bind(null, access, role), {});
   const formRef = useRef<HTMLFormElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const router = useRouter();

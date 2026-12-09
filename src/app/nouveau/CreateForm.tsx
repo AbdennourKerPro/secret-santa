@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { Field, inputClass, SubmitButton } from "@/components/Field";
 import { createSanta, type CreateState } from "./actions";
 
-export function CreateForm() {
+export function CreateForm({ verifiedEmail }: { verifiedEmail?: string }) {
   const [state, action, pending] = useActionState<CreateState, FormData>(createSanta, {});
   const v = state.values ?? {};
   const e = state.errors ?? {};
@@ -27,8 +27,8 @@ export function CreateForm() {
       <Field label="Ton prénom" name="organizerName" errors={e.organizerName}>
         <input id="organizerName" name="organizerName" defaultValue={v.organizerName} maxLength={60} required autoComplete="given-name" className={inputClass} aria-invalid={!!e.organizerName} />
       </Field>
-      <Field label="Ton e-mail" name="organizerEmail" errors={e.organizerEmail} hint="Tu y recevras le lien secret de ton tableau de bord.">
-        <input id="organizerEmail" name="organizerEmail" type="email" defaultValue={v.organizerEmail} maxLength={200} required autoComplete="email" className={inputClass} aria-invalid={!!e.organizerEmail} />
+      <Field label="Ton e-mail" name="organizerEmail" errors={e.organizerEmail} hint={verifiedEmail ? undefined : "Tu y recevras le lien secret de ton tableau de bord."}>
+        <input id="organizerEmail" name="organizerEmail" type="email" defaultValue={verifiedEmail ?? v.organizerEmail} readOnly={!!verifiedEmail} maxLength={200} required autoComplete="email" className={inputClass} aria-invalid={!!e.organizerEmail} />
       </Field>
       <label className="flex items-center gap-3 text-neige">
         <input type="checkbox" name="organizerPlays" defaultChecked className="h-5 w-5 accent-[var(--or)]" />

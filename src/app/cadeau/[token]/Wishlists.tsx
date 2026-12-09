@@ -1,5 +1,7 @@
 "use client";
 
+import type { EventAccess } from "@/lib/account/event-access";
+
 import { useActionState } from "react";
 import { Notice, SubmitButton } from "@/components/Field";
 import { saveWishlist, type ActionState } from "./actions";
@@ -7,8 +9,8 @@ import { saveWishlist, type ActionState } from "./actions";
 export const area =
   "block w-full resize-none rounded-2xl border border-or-pale/30 bg-white/5 p-4 text-base text-neige [color-scheme:dark] placeholder:text-or-pale/40 focus:border-or focus:outline-none";
 
-export function MyList({ token, initial }: { token: string; initial: string }) {
-  const [state, action, pending] = useActionState<ActionState, FormData>(saveWishlist.bind(null, token), {});
+export function MyList({ access, initial }: { access: EventAccess; initial: string }) {
+  const [state, action, pending] = useActionState<ActionState, FormData>(saveWishlist.bind(null, access), {});
   return (
     <form action={action} className="grid gap-3">
       <p className="text-or-pale/85">Écris ta lettre au Père Noël. Seul ton Père Noël secret pourra la lire.</p>

@@ -1,30 +1,44 @@
 # Secret Santa
 
-Organise un Secret Santa : création de l'événement, participants, tirage au sort confidentiel et e-mail avec un lien secret pour chacun.
+Organise un Secret Santa et retrouve tes événements, ton cadeau et tes conversations après connexion.
 
 Stack : Next.js (App Router) + TypeScript + Tailwind, Neon Postgres + Drizzle, Resend, déployé sur Vercel.
 
 ## Retrouver un accès organisateur
 
-Sur `/mes-secret-santa`, saisir l’adresse organisateur pour recevoir les accès aux événements existants. Chaque lien de récupération expire après une heure maximum. La confirmation remplace le lien organisateur précédent, sans modifier le tirage ni les liens participants. L’ouverture du mail ou du lien seule ne remplace aucun accès. Aucune migration ni variable supplémentaire n’est nécessaire ; l’envoi nécessite `RESEND_API_KEY`.
+Sur `/mes-secret-santa`, ouvrir « Accès organisateur par lien » et saisir l’adresse organisateur. Les liens de récupération expirent après une heure. La confirmation renouvelle l’accès organisateur historique.
 
 ## Développement
 
 ```bash
-cp .env.example .env.local   # renseigner les variables
-npm install
+npm ci
 npm run dev
 npm test
 ```
 
-Migrations : `npm run db:generate` puis `npm run db:migrate`.
+Utiliser Node.js 22 ou 24 et une branche Neon de développement dans `DATABASE_URL`. Les transactions interactives passent par le WebSocket de Neon. En développement, définir les variables applicatives dans `.env.local` et exporter aussi `DATABASE_URL` dans le terminal qui lance Drizzle. Utiliser `npm run db:migrate` pour appliquer les migrations versionnées. Réserver `npm run db:generate` aux changements du schéma.
+
+Pour tester les comptes sans envoi externe, utiliser `SANTA_ACCOUNTS=on`, `APP_URL=http://localhost:3000` et `ACCOUNT_MAIL_CAPTURE_DIR` avec un dossier privé hors dépôt. Laisser `RESEND_API_KEY` vide. Ouvrir le fichier HTML du dernier e-mail capturé et cliquer sur son bouton. Chaque capture contient un lien privé. Les e-mails du parcours historique gardent leur transport de développement.
 
 ## Mise en production (Vercel)
 
-1. Importer le dépôt dans Vercel.
-2. Ajouter l'intégration **Neon** (Vercel > Storage) : elle fournit `DATABASE_URL`.
-3. Appliquer le schéma une fois : `DATABASE_URL=… npm run db:migrate`.
-4. Créer un compte **Resend**, vérifier le domaine `abdennour.tech` (enregistrements SPF et DKIM dans le DNS) et renseigner `RESEND_API_KEY` et `MAIL_FROM`.
-5. Définir `APP_URL` sur l'adresse publique (ex. `https://santa.abdennour.tech`) et ajouter ce domaine dans Vercel.
+1. Valider sur une branche Neon isolée, puis vérifier qu’une sauvegarde de la production est restaurable. Appliquer `npm run db:migrate` avec la bonne `DATABASE_URL` avant de déployer le code qui lit les nouvelles colonnes.
+2. Configurer `APP_URL=https://santa.abdennour.tech`, `RESEND_API_KEY` et l’expéditeur vérifié `MAIL_FROM`. Configurer aussi `ACCOUNT_INVITATION_SECRET` (générer avec `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`). Utiliser la même valeur pour la commande d’invitation et le déploiement, et la conserver pendant les reprises d’envoi.
+3. Déployer avec `SANTA_ACCOUNTS=pilot`. L’accueil historique affiche une entrée vers `/connexion`. Les comptes et les anciens liens fonctionnent en parallèle.
+4. Sélectionner l’UUID du Secret Santa à reprendre. Lancer la prévisualisation avec les variables de cette production. Le rapport contient les adresses. Faire confirmer les adresses partagées ou ambiguës avant de sélectionner les destinataires.
 
-Sans `RESEND_API_KEY`, les e-mails ne sont pas envoyés mais écrits dans les logs du serveur (pratique en local).
+```bash
+npm run accounts -- preview UUID_EVENEMENT
+npm run accounts -- invite UUID_EVENEMENT pilote@example.com
+npm run accounts -- invite UUID_EVENEMENT personne1@example.com personne2@example.com
+```
+
+Le pilote se connecte sur un second appareil et vérifie tous ses rôles. La commande `invite` approuve les rôles pour les seules adresses listées. Une nouvelle exécution reprend une tentative échouée encore valable. Ajouter `--resend` pour renouveler un envoi expiré ou renvoyer après succès. La prévisualisation distingue l’acceptation par le transport et le rattachement effectif. Utiliser le tableau de bord Resend pour contrôler la livraison. Le rattachement réutilise les UUID du tirage et ne modifie ni les lettres, ni les conversations, ni l’ouverture des cadeaux.
+
+Passer à `SANTA_ACCOUNTS=on` et redéployer pour afficher la connexion à la racine. En cas d’incident, revenir à `pilot` pour restaurer l’accueil historique ou retirer la variable et redéployer pour couper les comptes. Les anciens liens restent utilisables. Les événements créés par compte peuvent aussi être retrouvés via la récupération organisateur historique si nécessaire. Pour purger les sessions, liens et compteurs expirés, lancer `npm run accounts -- cleanup` avec la base cible.
+
+Le secret des liens de compte est dans le fragment de l’URL. Le navigateur le transmet lors de la vérification, puis le formulaire le consomme à la confirmation. Garder désactivés la capture des corps de requête de compte et le suivi de clic pour ces messages.
+
+### Base historique avec un journal Drizzle vide
+
+Si les tables historiques existent et que `drizzle.__drizzle_migrations` ne contient aucune ligne, générer le SQL avec `node scripts/prepare-legacy-migration.mjs`, puis l’exécuter d’abord dans le SQL Editor de la branche Neon de recette. Le script compare le schéma à `0000`–`0002`, applique `0003_comptes` et enregistre les quatre migrations dans une même transaction. En cas d’écart, la transaction s’annule et indique les éléments à vérifier. Valider le parcours de compte sur la recette avant de faire la même opération sur la production si son journal est également vide.

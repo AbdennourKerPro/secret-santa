@@ -1,18 +1,16 @@
+import { participantAccess, type EventAccess } from "@/lib/account/event-access";
 import { notFound } from "next/navigation";
-import { cache } from "react";
-import { giverOf, participantByToken, receiverOf, threadMessages } from "@/lib/queries";
+import { giverOf, receiverOf, threadMessages } from "@/lib/queries";
 import type { ChatMessage } from "./Thread";
 
 const whenFmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 
-/** Everything every participant page needs, fetched once per request (layout and page share it). */
-export const loadParticipant = cache(async (token: string) => {
-  const found = await participantByToken(token);
-  if (!found || !found.s.drawnAt) notFound();
-  const receiver = await receiverOf(found.p.id);
-  if (!receiver) notFound();
+export async function loadParticipant(access: EventAccess, suffix = "") {
+  const found = await participantAccess(access, suffix);
+  const receiver = found.s.drawnAt ? await receiverOf(found.p.id) : null;
+  if (found.s.drawnAt && !receiver) notFound();
   return { ...found, receiver };
-});
+}
 
 /** "out": with the person I drew (I am the giver). "in": with my secret Santa (I am the receiver). */
 export async function loadThread(myId: string, side: "out" | "in"): Promise<ChatMessage[]> {

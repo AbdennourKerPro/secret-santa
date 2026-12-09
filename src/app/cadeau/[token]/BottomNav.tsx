@@ -10,13 +10,12 @@ import { useReveal } from "./RevealState";
  * Floating menu at the bottom of every participant page. It stays hidden until the gift has been opened,
  * because one of its entries carries the name of the person you drew.
  */
-export function BottomNav({ token, receiverName, openedBefore }: { token: string; receiverName: string; openedBefore: boolean }) {
+export function BottomNav({ base, receiverName, openedBefore }: { base: string; receiverName: string; openedBefore: boolean }) {
   const { revealed } = useReveal();
   const pathname = usePathname();
   const reduce = useReducedMotion();
   if (!openedBefore && !revealed) return null;
 
-  const base = `/cadeau/${token}`;
   const items = [
     { href: base, label: "Mon tirage", Icon: Gift },
     { href: `${base}/pere-noel`, label: "Père Noël", Icon: MessageCircleHeart },
