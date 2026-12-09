@@ -100,7 +100,17 @@ describe("comptes sur une copie PostgreSQL isolée", () => {
     expect((await previewMigration(eventId)).find((candidate) => candidate.email === email))
       .toMatchObject({ organizer: true, playerCount: 1, organizerLinked: false, participantLinked: false });
     expect(await approveHistorical(eventId, email)).toBe(true);
-    const { link, secret } = await issueLink(email);
+    expect(sendAccountMail).not.toHaveBeenCalled();
+    vi.stubEnv("SANTA_ACCOUNTS", "pilot");
+    const form = new FormData();
+    form.set("email", email);
+    await requestLink("activate", {}, form);
+    await Promise.all(fixtures.deferred.splice(0));
+    const [recipient, kind, url] = vi.mocked(sendAccountMail).mock.calls[0];
+    expect([recipient, kind]).toEqual([email, "activate"]);
+    const secret = url.split("#")[1];
+    const link = await linkBySecret(secret, "activate");
+    if (!link) throw new Error("Lien d’activation introuvable");
     const attempts = await Promise.all([completeLink(link, "hash-initial"), completeLink(link, "autre-hash")]);
     expect(attempts.map(({ status }) => status).sort()).toEqual(["expired", "ok"]);
     expect(await linkBySecret(secret, "activate")).toBeUndefined();
@@ -120,7 +130,6 @@ describe("comptes sur une copie PostgreSQL isolée", () => {
     expect(await approveHistorical(otherEvent.id, email)).toBe(true);
     expect((await sql.select().from(santa).where(eq(santa.id, otherEvent.id)))[0].organizerAccountId).toBe(owner.id);
 
-    vi.stubEnv("SANTA_ACCOUNTS", "pilot");
     const active = vi.mocked(currentAccount);
     active.mockResolvedValue(owner);
     expect(await organizerAccess({ kind: "account", id: eventId })).toMatchObject({ id: eventId });
