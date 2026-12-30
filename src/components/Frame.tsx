@@ -43,8 +43,8 @@ export function Frame({ children, glow = "top", home = true }: { children: React
  */
 export function ScreenFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div data-screen className="fixed inset-x-0 bottom-0 top-[var(--vv-top,0px)] flex h-[var(--vv-height,auto)] flex-col bg-nuit pb-[calc(4.25rem+env(safe-area-inset-bottom))] text-or-pale sm:px-6 sm:pb-[6.25rem] sm:pt-6">
-      <div className={`${CARD} min-h-0 overflow-clip pt-[env(safe-area-inset-top)] ${GLOWS.top}`}>{children}</div>
+    <div data-screen className="fixed inset-x-0 bottom-0 top-[var(--vv-top,0px)] flex h-[var(--vv-height,auto)] flex-col bg-nuit pb-[calc(4.25rem+env(safe-area-inset-bottom))] text-or-pale sm:px-6 sm:pb-[6.25rem] sm:pt-6 short:px-0 short:pb-[calc(3rem+env(safe-area-inset-bottom))] short:pt-0">
+      <div className={`${CARD} min-h-0 overflow-clip short:rounded-none short:border-0 pt-[env(safe-area-inset-top)] ${GLOWS.top}`}>{children}</div>
     </div>
   );
 }

@@ -42,7 +42,7 @@ export async function wishlistOf(participantId: string): Promise<string> {
 /** Messages carry no sender identity beyond which side wrote them. Pictures are only described here, not loaded. */
 export async function threadMessages(giverId: string) {
   return db()
-    .select({ id: message.id, fromGiver: message.fromGiver, body: message.body, createdAt: message.createdAt, imageWidth: message.imageWidth, imageHeight: message.imageHeight })
+    .select({ id: message.id, fromGiver: message.fromGiver, body: message.body, createdAt: message.createdAt, imageWidth: message.imageWidth, imageHeight: message.imageHeight, giverReaction: message.giverReaction, receiverReaction: message.receiverReaction })
     .from(message)
     .where(eq(message.giverId, giverId))
     .orderBy(message.createdAt);

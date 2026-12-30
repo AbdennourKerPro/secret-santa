@@ -30,9 +30,9 @@ export function BottomNav({ base, receiverName, openedBefore }: { base: string; 
       initial={openedBefore || reduce ? false : { y: 90, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5, delay: openedBefore ? 0 : 1.6, ease: "easeOut" }}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-or-pale/20 bg-nuit pb-[env(safe-area-inset-bottom)] sm:bottom-4 sm:mx-auto sm:w-[26rem] sm:rounded-full sm:border sm:border-or-pale/25 sm:bg-nuit/85 sm:pb-0 sm:shadow-[0_18px_50px_-12px_rgba(0,0,0,0.8)] sm:backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-or-pale/20 bg-nuit pb-[env(safe-area-inset-bottom)] sm:bottom-4 sm:mx-auto sm:w-[26rem] sm:rounded-full sm:border sm:border-or-pale/25 sm:bg-nuit/85 sm:pb-0 sm:shadow-[0_18px_50px_-12px_rgba(0,0,0,0.8)] sm:backdrop-blur-md short:bottom-0 short:w-full short:rounded-none short:border-x-0 short:border-b-0 short:bg-nuit short:pb-[env(safe-area-inset-bottom)] short:shadow-none"
     >
-      <ul className="mx-auto grid h-[4.25rem] max-w-[26rem] grid-cols-3 items-center gap-1 p-1.5">
+      <ul className="mx-auto grid h-[4.25rem] max-w-[26rem] grid-cols-3 items-center gap-1 p-1.5 short:h-12 short:max-w-[40rem] short:py-1">
         {items.map(({ href, label, Icon }) => {
           const active = pathname === href;
           return (
@@ -40,12 +40,12 @@ export function BottomNav({ base, receiverName, openedBefore }: { base: string; 
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-w-0 flex-col items-center gap-0.5 rounded-full px-2 py-2 text-xs font-semibold transition-colors ${
+                className={`flex min-w-0 flex-col items-center gap-0.5 rounded-full px-2 py-2 text-xs font-semibold transition-colors short:h-10 short:flex-row short:justify-center short:gap-2 short:py-0 ${
                   active ? "bg-neige text-rouge-profond" : "text-or-pale/75 hover:bg-white/5 hover:text-or-pale"
                 }`}
               >
                 <Icon size={20} strokeWidth={active ? 2 : 1.6} aria-hidden="true" />
-                <span className="w-full truncate text-center">{label}</span>
+                <span className="w-full truncate text-center short:w-auto">{label}</span>
               </Link>
             </li>
           );

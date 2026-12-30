@@ -26,6 +26,10 @@ export const MAX_MESSAGE = 500;
 export const MAX_THREAD_MESSAGES = 200;
 export const MAX_THREAD_IMAGES = 50;
 
+/** What a message can be answered with. Removing one only stops new uses: it stays visible where it was given. */
+export const REACTIONS = ["❤️", "👍", "😂", "😮", "😢", "🎅"] as const;
+export type Reaction = (typeof REACTIONS)[number];
+
 export const wishlistSchema = z.object({ content: z.string().trim() });
 export const messageSchema = z.object({ body: text(MAX_MESSAGE) });
 /** The text is optional once a picture comes with it. */

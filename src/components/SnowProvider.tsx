@@ -37,6 +37,7 @@ export function SnowLayer() {
       <Snow enabled={on} />
       <button
         type="button"
+        data-snow-toggle
         onClick={toggle}
         aria-pressed={on}
         aria-label={on ? "Couper la neige" : "Activer la neige"}

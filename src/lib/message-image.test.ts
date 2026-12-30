@@ -10,11 +10,11 @@ vi.mock("@/db", async () => ({ ...await import("@/db/schema"), db: () => fixture
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("@/lib/mail", () => ({ appUrl: () => "", messageMail: () => ({}), sendMail: vi.fn() }));
-import { sendMessage } from "@/app/cadeau/[token]/actions";
+import { reactToMessage, sendMessage } from "@/app/cadeau/[token]/actions";
 import { loadThread } from "@/app/cadeau/[token]/data";
 import { imageResponse } from "@/app/cadeau/[token]/image";
 import { jpegSize, MAX_IMAGE_BYTES } from "./message-image";
-import { MAX_THREAD_IMAGES } from "./validation";
+import { MAX_THREAD_IMAGES, type Reaction } from "./validation";
 
 /** Smallest thing our reader accepts: start marker, a comment to skip, then a frame header. */
 const jpeg = (width: number, height: number, extra = 0) => new Uint8Array([
@@ -89,6 +89,27 @@ describe("images dans la messagerie", () => {
     expect((await sendMessage(giver, "out", form("", new TextEncoder().encode("<html></html>")))).error).toBeDefined();
     expect((await sendMessage(giver, "out", form("", jpeg(10, 10, MAX_IMAGE_BYTES)))).error).toBeDefined();
     expect(await loadThread(giver, ids[0], "out")).toHaveLength(before);
+  });
+
+  it("garde une réaction par personne, modifiable, et ignore les autres conversations", async () => {
+    await sendMessage(giver, "out", form("Devine !"));
+    const read = async () => [(await loadThread(giver, ids[0], "out")).at(-1)!, (await loadThread(receiver, ids[1], "in")).at(-1)!];
+    const [{ id }] = await read();
+    expect(await reactToMessage(receiver, "in", id, "❤️")).toMatchObject({ ok: expect.any(String) });
+    expect(await reactToMessage(giver, "out", id, "👍")).toMatchObject({ ok: expect.any(String) }); // my own message works too
+    expect(await read()).toMatchObject([{ myReaction: "👍", theirReaction: "❤️" }, { myReaction: "❤️", theirReaction: "👍" }]);
+
+    await reactToMessage(receiver, "in", id, "😂");
+    await reactToMessage(giver, "out", id, null);
+    expect(await read()).toMatchObject([{ myReaction: null, theirReaction: "😂" }, { myReaction: "😂", theirReaction: null }]);
+
+    // The stranger has two threads of their own, but this message is in neither. The receiver's other role does not reach it either.
+    for (const [access, role] of [[stranger, "out"], [stranger, "in"], [receiver, "out"], [giver, "in"]] as const) {
+      expect((await reactToMessage(access, role, id, "😢")).error).toBeDefined();
+    }
+    expect((await reactToMessage(receiver, "in", id, "<b>" as Reaction)).error).toBeDefined();
+    expect((await reactToMessage(receiver, "in", "pas-un-uuid", "❤️")).error).toBeDefined();
+    expect((await read())[1]).toMatchObject({ myReaction: "😂", theirReaction: null });
   });
 
   it("limite le nombre d’images par conversation sans bloquer le texte", async () => {

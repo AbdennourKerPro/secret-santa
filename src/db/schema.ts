@@ -142,6 +142,9 @@ export const message = pgTable(
     image: bytea("image"),
     imageWidth: integer("image_width"),
     imageHeight: integer("image_height"),
+    /** One emoji per person, on any message of their thread. */
+    giverReaction: text("giver_reaction"),
+    receiverReaction: text("receiver_reaction"),
     /** Set on the message that triggered a notification mail: at most one such mail per day and direction. */
     notifiedAt: timestamp("notified_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
