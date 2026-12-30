@@ -127,19 +127,37 @@ export async function sendMessage(access: EventAccess, role: "out" | "in", formD
   return { ok: "Envoyé.", at: Date.now() };
 }
 
-/** Sets, replaces or (null) removes my reaction to a message, mine or theirs. Silent: no notification, no mail. */
+/**
+ * Sets, replaces or (null) removes my reaction to a message, mine or theirs.
+ * Only a first reaction to the other person's message notifies them, and never by mail.
+ */
 export async function reactToMessage(access: EventAccess, role: "out" | "in", messageId: string, reaction: Reaction | null): Promise<ActionState> {
   const { p, s } = await participantAccess(access);
   if (!s.drawnAt || !p.openedAt || (role !== "out" && role !== "in")) return { error: "Conversation indisponible." };
   if (typeof messageId !== "string" || !UUID.test(messageId) || (reaction !== null && !REACTIONS.includes(reaction))) return { error: "Réaction impossible." };
-  const giverId = role === "out" ? p.id : await giverOf(p.id);
+  const isGiver = role === "out";
+  const giverId = isGiver ? p.id : await giverOf(p.id);
   if (!giverId) return { error: "Conversation introuvable." };
-  const changed = await db()
-    .update(message)
-    .set(role === "out" ? { giverReaction: reaction } : { receiverReaction: reaction })
-    .where(and(eq(message.id, messageId), eq(message.giverId, giverId)))
-    .returning({ id: message.id });
-  if (!changed.length) return { error: "Message introuvable." };
+  const target = and(eq(message.id, messageId), eq(message.giverId, giverId));
+  const [before] = await db()
+    .select({ fromGiver: message.fromGiver, mine: isGiver ? message.giverReaction : message.receiverReaction })
+    .from(message).where(target).limit(1);
+  if (!before) return { error: "Message introuvable." };
+  await db().update(message).set(isGiver ? { giverReaction: reaction } : { receiverReaction: reaction }).where(target);
+
+  if (reaction && !before.mine && before.fromGiver !== isGiver) after(async () => {
+    const [other] = await db()
+      .select({ accountId: participant.accountId })
+      .from(assignment)
+      .innerJoin(participant, eq(participant.id, isGiver ? assignment.receiverId : assignment.giverId))
+      .where(eq(assignment.giverId, giverId)).limit(1);
+    const path = giftPath(s.id) + (isGiver ? "/pere-noel" : "/tire-au-sort");
+    // Its own tag: it must not replace the notification of an unread message.
+    await notifyAccount(other?.accountId, {
+      title: isGiver ? "Ton Père Noël secret a réagi à ton message" : "Quelqu’un a réagi à ton message secret",
+      body: s.name, url: path, tag: `${path}#reaction`,
+    });
+  });
   revalidatePath(giftAccessPath(access), "layout");
   return { ok: "Réaction enregistrée." };
 }
