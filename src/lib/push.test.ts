@@ -140,7 +140,7 @@ it("se tait après la déconnexion ou l’expiration, et oublie les téléphones
   expect(await sql.select().from(pushSubscription).where(mine)).toHaveLength(0);
 });
 
-it("prévient du tirage puis de chaque message, sans nom ni contenu", async () => {
+it("prévient du tirage puis de chaque message, et n’envoie un mail que sans notification", async () => {
   const people = await Promise.all(["Camille", "Marie", "Hugo"].map(async (name) => {
     const owner = await signUp(name);
     const { subscription } = phone();
@@ -177,11 +177,20 @@ it("prévient du tirage puis de chaque message, sans nom ni contenu", async () =
     expect(await as(from.secret, () => sendMessage(access, role, form))).toMatchObject({ ok: "Envoyé." });
     expect(sent()).toEqual([{ endpoint: to.endpoint, title, body: "Noël en famille", url: gift + page, tag: gift + page }]);
   }
-  // 3 draw mails, then one a day in each direction: the second message only sent a notification.
-  expect(sendMail).toHaveBeenCalledTimes(5);
+  expect(sendMail).toHaveBeenCalledTimes(3); // the draw only: every message reached a phone
 
+  // Without a working phone, the mail comes back, at most once a day and per direction.
+  const write = () => as(giver.secret, () => sendMessage(access, "out", form));
+  vi.mocked(sendMail).mockClear();
   send.mockRejectedValue(new Error("service en panne"));
-  expect(await as(giver.secret, () => sendMessage(access, "out", form))).toMatchObject({ ok: "Envoyé." });
+  vi.mocked(sendMail).mockRejectedValueOnce(new Error("mail en panne"));
+  for (let i = 0; i < 3; i++) expect(await write()).toMatchObject({ ok: "Envoyé." });
+  expect(vi.mocked(sendMail).mock.calls.map(([mail]) => mail.to)).toEqual([receiver.email, receiver.email]); // failed, then sent
+
+  vi.mocked(sendMail).mockClear();
+  await as(giver.secret, disableNotifications);
+  await as(receiver.secret, () => sendMessage(access, "in", form));
+  expect(vi.mocked(sendMail).mock.calls.map(([mail]) => mail.to)).toEqual([giver.email]);
 });
 
 it("affiche la notification et ouvre la bonne page", async () => {
