@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, or, sql } from "drizzle-orm";
 import { assignment, db, message, participant, santa, wishlist } from "@/db";
 import { hashToken } from "./tokens";
 
@@ -39,13 +39,24 @@ export async function wishlistOf(participantId: string): Promise<string> {
   return w?.content ?? "";
 }
 
-/** Messages carry no sender identity beyond which side wrote them. */
+/** Messages carry no sender identity beyond which side wrote them. Pictures are only described here, not loaded. */
 export async function threadMessages(giverId: string) {
   return db()
-    .select({ id: message.id, fromGiver: message.fromGiver, body: message.body, createdAt: message.createdAt })
+    .select({ id: message.id, fromGiver: message.fromGiver, body: message.body, createdAt: message.createdAt, imageWidth: message.imageWidth, imageHeight: message.imageHeight })
     .from(message)
     .where(eq(message.giverId, giverId))
     .orderBy(message.createdAt);
+}
+
+/** A picture as base64, only if this participant is one of the two people in its thread. */
+export async function messageImage(messageId: string, participantId: string): Promise<string | null> {
+  const [row] = await db()
+    .select({ data: sql<string | null>`encode(${message.image}, 'base64')` })
+    .from(message)
+    .innerJoin(assignment, eq(assignment.giverId, message.giverId))
+    .where(and(eq(message.id, messageId), or(eq(assignment.giverId, participantId), eq(assignment.receiverId, participantId))))
+    .limit(1);
+  return row?.data ?? null;
 }
 
 export { and, eq };

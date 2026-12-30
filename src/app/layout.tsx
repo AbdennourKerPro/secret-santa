@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Antonio, Fraunces, Inter, Mountains_of_Christmas } from "next/font/google";
 import "./globals.css";
 import { SnowLayer } from "@/components/SnowProvider";
@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   title: "Secret Santa",
   description: "Organise ton Secret Santa : tirage au sort confidentiel et e-mails pour chaque participant.",
 };
+
+export const viewport: Viewport = { viewportFit: "cover", themeColor: "#1c0408" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

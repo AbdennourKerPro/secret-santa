@@ -31,8 +31,8 @@ async function RequestContent({ params }: { params: Params }) {
   if (!Object.hasOwn(pages, mode)) notFound();
   const page = pages[mode as keyof typeof pages];
   return <AccountPanel title={page.title}>
-    <p className="mb-6 text-or-pale/90">{page.help}</p>
+    <p className="mb-6 text-balance text-center text-or-pale/90">{page.help}</p>
     <RequestForm mode={page.mode} />
-    <Link href="/connexion" className={`${accountLinkClass} mt-6 inline-block`}>Revenir à la connexion</Link>
+    <Link href="/connexion" className={`${accountLinkClass} mt-6 self-center`}>Revenir à la connexion</Link>
   </AccountPanel>;
 }

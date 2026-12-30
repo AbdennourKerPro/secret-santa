@@ -7,7 +7,8 @@ import { Gift, MessageCircleHeart, Send } from "lucide-react";
 import { useReveal } from "./RevealState";
 
 /**
- * Floating menu at the bottom of every participant page. It stays hidden until the gift has been opened,
+ * Menu at the bottom of every participant page: a full-width bar on phones, a floating pill on larger screens.
+ * --nav-space in globals.css is the room pages leave for it. It stays hidden until the gift has been opened,
  * because one of its entries carries the name of the person you drew.
  */
 export function BottomNav({ base, receiverName, openedBefore }: { base: string; receiverName: string; openedBefore: boolean }) {
@@ -29,9 +30,9 @@ export function BottomNav({ base, receiverName, openedBefore }: { base: string; 
       initial={openedBefore || reduce ? false : { y: 90, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5, delay: openedBefore ? 0 : 1.6, ease: "easeOut" }}
-      className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto w-[min(26rem,calc(100%-2.5rem))]"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-or-pale/20 bg-nuit pb-[env(safe-area-inset-bottom)] sm:bottom-4 sm:mx-auto sm:w-[26rem] sm:rounded-full sm:border sm:border-or-pale/25 sm:bg-nuit/85 sm:pb-0 sm:shadow-[0_18px_50px_-12px_rgba(0,0,0,0.8)] sm:backdrop-blur-md"
     >
-      <ul className="grid grid-cols-3 gap-1 rounded-full border border-or-pale/25 bg-nuit/85 p-1.5 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.8)] backdrop-blur-md">
+      <ul className="mx-auto grid h-[4.25rem] max-w-[26rem] grid-cols-3 items-center gap-1 p-1.5">
         {items.map(({ href, label, Icon }) => {
           const active = pathname === href;
           return (

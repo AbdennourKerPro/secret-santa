@@ -1,4 +1,4 @@
-import { participantAccess, type EventAccess } from "@/lib/account/event-access";
+import { giftAccessPath, participantAccess, type EventAccess } from "@/lib/account/event-access";
 import { notFound } from "next/navigation";
 import { giverOf, receiverOf, threadMessages } from "@/lib/queries";
 import type { ChatMessage } from "./Thread";
@@ -13,10 +13,15 @@ export async function loadParticipant(access: EventAccess, suffix = "") {
 }
 
 /** "out": with the person I drew (I am the giver). "in": with my secret Santa (I am the receiver). */
-export async function loadThread(myId: string, side: "out" | "in"): Promise<ChatMessage[]> {
+export async function loadThread(access: EventAccess, myId: string, side: "out" | "in"): Promise<ChatMessage[]> {
   const giverId = side === "out" ? myId : await giverOf(myId);
   if (!giverId) return [];
   const rows = await threadMessages(giverId);
   const mineIsGiver = side === "out";
-  return rows.map((m) => ({ id: m.id, mine: m.fromGiver === mineIsGiver, body: m.body, when: whenFmt.format(m.createdAt) }));
+  return rows.map((m) => ({
+    id: m.id, mine: m.fromGiver === mineIsGiver, body: m.body, when: whenFmt.format(m.createdAt),
+    image: m.imageWidth && m.imageHeight
+      ? { src: `${giftAccessPath(access)}/image/${m.id}`, width: m.imageWidth, height: m.imageHeight }
+      : undefined,
+  }));
 }

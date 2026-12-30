@@ -51,6 +51,7 @@ export function Snow({ enabled }: { enabled: boolean }) {
 
     const resize = () => {
       const dpr = window.devicePixelRatio || 1;
+      const sameWidth = w === window.innerWidth;
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = w * dpr;
@@ -58,6 +59,7 @@ export function Snow({ enabled }: { enabled: boolean }) {
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (sameWidth) return; // a phone's address bar sliding away: keep the flakes where they are
       sprites = makeSprites(dpr);
       const count = w < 640 ? 32 : 60;
       flakes = Array.from({ length: count }, () => spawn(true));

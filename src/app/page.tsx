@@ -2,25 +2,20 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { accountsEnabled, accountHomeEnabled } from "@/lib/account/config";
 import { currentAccount } from "@/lib/account/session";
-import { AccountPanel } from "./compte/AccountPanel";
+import { LoginFallback, LoginPanel } from "./compte/LoginPanel";
 import { List, Plus } from "lucide-react";
 import { PillLink } from "@/components/Buttons";
 import { Frame } from "@/components/Frame";
 import { SnowGlobe } from "@/components/SnowGlobe";
 
 export default function Home() {
-  if (accountHomeEnabled()) return <Suspense fallback={<p className="p-8 text-or-pale/80">Chargement…</p>}><AccountHome /></Suspense>;
+  if (accountHomeEnabled()) return <Suspense fallback={<LoginFallback />}><AccountHome /></Suspense>;
   return <LegacyHome />;
 }
 
 async function AccountHome() {
   if (await currentAccount()) redirect("/mes-secret-santa");
-  return <AccountPanel title="Secret Santa">
-    <nav aria-label="Accès au compte" className="grid gap-3">
-      <PillLink href="/connexion">Connexion</PillLink>
-      <PillLink href="/compte/activation" variant="ghost">Activer mon compte</PillLink>
-    </nav>
-  </AccountPanel>;
+  return <LoginPanel next="/mes-secret-santa" />;
 }
 
 function LegacyHome() {

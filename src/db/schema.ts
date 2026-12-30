@@ -1,6 +1,13 @@
-import { boolean, foreignKey, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, date } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { boolean, customType, foreignKey, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, date } from "drizzle-orm/pg-core";
 
 const time = (name: string) => timestamp(name, { withTimezone: true });
+
+/** Written from base64, so the same query works over Neon's HTTP and WebSocket drivers. Read it back with encode(). */
+const bytea = customType<{ data: string }>({
+  dataType: () => "bytea",
+  toDriver: (base64) => sql`decode(${base64}, 'base64')`,
+});
 
 export const account = pgTable("account", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -114,7 +121,12 @@ export const message = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     giverId: uuid("giver_id").notNull().references(() => participant.id, { onDelete: "cascade" }),
     fromGiver: boolean("from_giver").notNull(),
+    /** Empty when the message is only a picture. */
     body: text("body").notNull(),
+    /** Optional JPEG, already shrunk by the browser. Never select it with the thread: it has its own route. */
+    image: bytea("image"),
+    imageWidth: integer("image_width"),
+    imageHeight: integer("image_height"),
     /** Set on the message that triggered a notification mail: at most one such mail per day and direction. */
     notifiedAt: timestamp("notified_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

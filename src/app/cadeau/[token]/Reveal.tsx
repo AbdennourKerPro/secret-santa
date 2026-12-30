@@ -41,7 +41,7 @@ export function Reveal({ access, initialReceiver }: { access: EventAccess; initi
   };
 
   return (
-    <div className={`flex w-full flex-col items-center justify-center text-center ${animated ? "min-h-[380px]" : "min-h-[300px]"}`}>
+    <div className={`flex w-full flex-col items-center justify-center text-center ${animated ? "min-h-[360px]" : "py-8"}`}>
       <AnimatePresence mode="wait">
         {!receiverName ? (
           <motion.button
@@ -79,7 +79,7 @@ export function Reveal({ access, initialReceiver }: { access: EventAccess; initi
             aria-live="polite"
           >
             <p className="font-script text-3xl text-or">Tu offres un cadeau à</p>
-            <p className="mt-1 break-words font-display text-7xl font-extralight uppercase text-neige [text-shadow:0_0_40px_rgba(255,80,100,0.5)] sm:text-8xl">{receiverName}</p>
+            <p className="mt-1 break-words font-display text-6xl font-extralight uppercase text-neige [text-shadow:0_0_40px_rgba(255,80,100,0.5)] sm:text-8xl">{receiverName}</p>
             <div className="mt-4 flex items-end justify-center gap-2" aria-hidden="true">
               <MascotIcon kind="reindeer" size={64} />
               <MascotIcon kind="santa" size={84} />

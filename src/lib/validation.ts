@@ -24,9 +24,12 @@ export const participantSchema = z.object({ name: text(60), email: emailSchema }
 
 export const MAX_MESSAGE = 500;
 export const MAX_THREAD_MESSAGES = 200;
+export const MAX_THREAD_IMAGES = 50;
 
 export const wishlistSchema = z.object({ content: z.string().trim() });
 export const messageSchema = z.object({ body: text(MAX_MESSAGE) });
+/** The text is optional once a picture comes with it. */
+export const captionSchema = z.object({ body: z.string().trim().max(MAX_MESSAGE, `${MAX_MESSAGE} caractères maximum`) });
 
 export type FieldErrors = Record<string, string[] | undefined>;
 

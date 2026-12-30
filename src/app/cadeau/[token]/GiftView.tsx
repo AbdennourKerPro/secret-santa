@@ -21,7 +21,7 @@ async function Gift({ credential }: { credential: Promise<EventAccess> }) {
   const { s, p, receiver } = await loadParticipant(access);
 
   return (
-    <main className="mx-auto flex w-full max-w-[680px] flex-1 flex-col items-center px-5 pb-32 text-center">
+    <main className="mx-auto flex w-full max-w-[680px] flex-1 flex-col items-center px-5 pb-[calc(var(--nav-space)+1.25rem)] text-center">
       <p className="font-script text-2xl text-or">Bonjour {p.name} !</p>
       <h1 className="font-display text-5xl font-extralight uppercase leading-none tracking-tight text-or-pale sm:text-6xl">{s.name}</h1>
 
@@ -34,7 +34,7 @@ async function Gift({ credential }: { credential: Promise<EventAccess> }) {
           <li className="inline-flex items-center justify-center gap-2"><Wallet size={18} strokeWidth={1.5} aria-hidden="true" />Budget {s.budget} {s.currency}</li>
           <li className="inline-flex items-center justify-center gap-2 text-sm text-or-pale/60"><UserRound size={16} strokeWidth={1.5} aria-hidden="true" />Organisé par {s.organizerName}</li>
         </ul>
-        {s.message && <blockquote className="mt-4 border-t border-or-pale/15 pt-4 font-serif text-lg italic text-neige/90">« {s.message} »</blockquote>}
+        {s.message && <blockquote className="mt-4 border-t border-or-pale/15 pt-4 text-balance font-serif text-lg italic text-neige/90">{`«\u00a0${s.message}\u00a0»`}</blockquote>}
       </section>
     </main>
   );
