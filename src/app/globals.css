@@ -29,11 +29,23 @@
 
 html {
   color-scheme: light;
+  background: var(--color-nuit);
+  -webkit-text-size-adjust: 100%;
+  /* Room taken by the participant's bottom menu. */
+  --nav-space: calc(4.25rem + env(safe-area-inset-bottom));
 }
+@media (min-width: 640px) {
+  html { --nav-space: 6.25rem; }
+}
+/* Set by useVisibleHeight while the phone's keyboard is open: the menu makes room for the message field. */
+html[data-keyboard] { --nav-space: 0px; }
+html[data-keyboard] [data-bottom-nav] { display: none; }
 
 body {
-  background: var(--creme);
-  color: var(--encre);
+  /* Same dark as the pages, so an overscroll never flashes a light edge. */
+  background: var(--color-nuit);
+  color: var(--or-pale);
+  overflow-x: clip;
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 16px;
 }
@@ -55,9 +67,6 @@ body {
   to { opacity: 1; transform: none; }
 }
 .rise-in { animation: rise-in 300ms ease-out both; }
-
-/* The participant's bottom menu takes the bottom of the screen: lift the snow switch above it. */
-body:has([data-bottom-nav]) .snow-toggle { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 5rem); }
 
 @media (prefers-reduced-motion: reduce) {
   .rise-in { animation: none; }

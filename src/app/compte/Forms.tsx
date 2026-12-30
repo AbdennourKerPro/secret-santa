@@ -1,25 +1,41 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
-import { Field, inputClass, Notice, SubmitButton } from "@/components/Field";
+import { Notice, SubmitButton } from "@/components/Field";
 import { confirmLink, login, requestLink, type FormState } from "./actions";
 import type { Purpose } from "@/lib/account/store";
 
+const inputClass =
+  "block h-[3.25rem] w-full rounded-2xl border border-or-pale/30 bg-white/5 px-4 text-lg text-neige [color-scheme:dark] transition-colors read-only:text-or-pale/75 focus:border-or focus:outline-none focus-visible:outline-none";
+
+function AccountField({ label, name, aside, children }: { label: string; name: string; aside?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div>
+      <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
+        <label htmlFor={name} className="font-semibold text-or-pale">{label}</label>
+        {aside}
+      </div>
+      {children}
+    </div>
+  );
+}
+
 function Email({ initial, readOnly }: { initial?: string; readOnly?: boolean }) {
   return (
-    <Field label="Adresse e-mail" name="email">
+    <AccountField label="Adresse e-mail" name="email">
       <input id="email" name="email" type="email" defaultValue={initial} readOnly={readOnly}
         autoComplete="username" required maxLength={200} className={inputClass} />
-    </Field>
+    </AccountField>
   );
 }
 
 function Password({ name = "password", label = "Mot de passe", existing = false }: { name?: string; label?: string; existing?: boolean }) {
   return (
-    <Field label={label} name={name}>
+    <AccountField label={label} name={name} aside={existing && <Link href="/compte/mot-de-passe-oublie" className="text-or-pale/80 underline-offset-4 hover:text-neige hover:underline">Mot de passe oublié ?</Link>}>
       <input id={name} name={name} type="password" autoComplete={existing ? "current-password" : "new-password"}
         required minLength={existing ? undefined : 12} maxLength={1024} className={inputClass} />
-    </Field>
+    </AccountField>
   );
 }
 

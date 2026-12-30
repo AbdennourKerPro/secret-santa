@@ -7,7 +7,8 @@ import { appUrl, messageMail, sendMail } from "@/lib/mail";
 import { giftAccessPath, participantAccess, type EventAccess } from "@/lib/account/event-access";
 import { accountsEnabled, giftPath } from "@/lib/account/config";
 import { receiverOf } from "@/lib/queries";
-import { fieldErrors, MAX_THREAD_MESSAGES, messageSchema, wishlistSchema, type FieldErrors } from "@/lib/validation";
+import { jpegSize, MAX_IMAGE_BYTES } from "@/lib/message-image";
+import { captionSchema, fieldErrors, MAX_THREAD_IMAGES, MAX_THREAD_MESSAGES, messageSchema, wishlistSchema, type FieldErrors } from "@/lib/validation";
 
 const MAIL_INTERVAL_MS = 24 * 60 * 60_000;
 
@@ -32,7 +33,7 @@ export async function markOpened(access: EventAccess): Promise<string | null> {
 
 export async function saveWishlist(access: EventAccess, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const { p, s } = await participantAccess(access);
-  if (!s.drawnAt || !p.openedAt) return { error: "Ouvre ton cadeau pour acc?der ? ta liste." };
+  if (!s.drawnAt || !p.openedAt) return { error: "Ouvre ton cadeau pour accéder à ta liste." };
   const parsed = wishlistSchema.safeParse({ content: formData.get("content") ?? "" });
   if (!parsed.success) return { errors: fieldErrors(parsed.error), at: Date.now() };
   await db()
@@ -47,11 +48,19 @@ export async function saveWishlist(access: EventAccess, _prev: ActionState, form
  * "out": I am the giver and write to the person I drew. "in": I am the receiver and answer my secret Santa.
  * The thread is always keyed by the giver, so the receiver never learns who it is.
  */
-export async function sendMessage(access: EventAccess, role: "out" | "in", _prev: ActionState, formData: FormData): Promise<ActionState> {
+export async function sendMessage(access: EventAccess, role: "out" | "in", formData: FormData): Promise<ActionState> {
   const { p, s } = await participantAccess(access);
   if (!s.drawnAt || !p.openedAt || (role !== "out" && role !== "in")) return { error: "Conversation indisponible." };
-  const parsed = messageSchema.safeParse({ body: formData.get("body") ?? "" });
+  const upload = formData.get("image");
+  const file = upload instanceof File && upload.size > 0 ? upload : null;
+  const parsed = (file ? captionSchema : messageSchema).safeParse({ body: formData.get("body") ?? "" });
   if (!parsed.success) return { errors: fieldErrors(parsed.error), at: Date.now() };
+
+  // The browser already sends a small JPEG: anything else did not come from our form.
+  if (file && file.size > MAX_IMAGE_BYTES) return { error: "Cette image est trop lourde.", at: Date.now() };
+  const bytes = file && Buffer.from(await file.arrayBuffer());
+  const size = bytes && jpegSize(bytes);
+  if (bytes && !size) return { error: "Cette image n’a pas pu être lue.", at: Date.now() };
 
   const fromGiver = role === "out";
   const [a] = await db()
@@ -61,8 +70,11 @@ export async function sendMessage(access: EventAccess, role: "out" | "in", _prev
     .limit(1);
   if (!a) return { error: "Conversation introuvable.", at: Date.now() };
 
-  const [{ count }] = await db().select({ count: sql<number>`count(*)::int` }).from(message).where(eq(message.giverId, a.giverId));
+  const [{ count, images }] = await db()
+    .select({ count: sql<number>`count(*)::int`, images: sql<number>`count(${message.imageWidth})::int` })
+    .from(message).where(eq(message.giverId, a.giverId));
   if (count >= MAX_THREAD_MESSAGES) return { error: "Cette conversation est pleine.", at: Date.now() };
+  if (bytes && images >= MAX_THREAD_IMAGES) return { error: `Cette conversation contient déjà ${MAX_THREAD_IMAGES} images. Tu peux encore écrire.`, at: Date.now() };
 
   // At most one notification mail per day and per direction, so a lively chat never floods the inbox.
   const [lastMail] = await db()
@@ -75,7 +87,10 @@ export async function sendMessage(access: EventAccess, role: "out" | "in", _prev
 
   const [saved] = await db()
     .insert(message)
-    .values({ giverId: a.giverId, fromGiver, body: parsed.data.body, notifiedAt: shouldMail ? new Date() : null })
+    .values({
+      giverId: a.giverId, fromGiver, body: parsed.data.body, notifiedAt: shouldMail ? new Date() : null,
+      image: bytes?.toString("base64"), imageWidth: size?.width, imageHeight: size?.height,
+    })
     .returning({ id: message.id });
 
   if (shouldMail) {
