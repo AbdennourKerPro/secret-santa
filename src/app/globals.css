@@ -31,14 +31,14 @@ html {
   color-scheme: light;
   background: var(--color-nuit);
   -webkit-text-size-adjust: 100%;
-  /* Room taken by the participant's bottom menu. */
+  /* Room taken by the participant's bottom menu (ScreenFrame repeats these values). */
   --nav-space: calc(4.25rem + env(safe-area-inset-bottom));
 }
 @media (min-width: 640px) {
   html { --nav-space: 6.25rem; }
 }
 /* Set by useVisibleHeight while the phone's keyboard is open: the menu makes room for the message field. */
-html[data-keyboard] { --nav-space: 0px; }
+html[data-keyboard] [data-screen] { padding-bottom: 0; }
 html[data-keyboard] [data-bottom-nav] { display: none; }
 
 body {

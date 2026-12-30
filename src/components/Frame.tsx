@@ -8,7 +8,7 @@ const GLOWS = {
 } as const;
 
 // Edge to edge on phones, a rounded card from the "sm" breakpoint up.
-const CARD = "relative flex flex-1 flex-col overflow-hidden sm:rounded-[28px] sm:border sm:border-or-pale/25";
+const CARD = "relative flex flex-1 flex-col sm:rounded-[28px] sm:border sm:border-or-pale/25";
 
 export function HomeLink() {
   return (
@@ -26,7 +26,7 @@ export function HomeLink() {
 export function Frame({ children, glow = "top", home = true }: { children: React.ReactNode; glow?: keyof typeof GLOWS; home?: boolean }) {
   return (
     <div className="flex min-h-dvh flex-col bg-nuit text-or-pale sm:p-6">
-      <div className={`${CARD} pt-[env(safe-area-inset-top)] ${GLOWS[glow]}`}>
+      <div className={`${CARD} overflow-hidden pt-[env(safe-area-inset-top)] ${GLOWS[glow]}`}>
         <SleighSky />
         <header className="relative z-10 h-[4.75rem] shrink-0 p-4 sm:px-7">{home && <HomeLink />}</header>
         <div className="relative z-10 flex flex-1 flex-col">{children}</div>
@@ -35,11 +35,16 @@ export function Frame({ children, glow = "top", home = true }: { children: React
   );
 }
 
-/** Same look, but locked to the visible screen: its content scrolls inside, the page does not. */
+/**
+ * Same look, but locked to the visible screen: its content scrolls inside, the page does not.
+ * It hangs from the bottom edge exactly like the menu (bottom: 0, same safe area) instead of using 100dvh: on iPhone
+ * the two can disagree once the keyboard has closed, which slid the message field under the menu.
+ * overflow-clip, unlike overflow-hidden, cannot be scrolled by the browser when a field gets the focus.
+ */
 export function ScreenFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="fixed inset-x-0 top-[var(--vv-top,0px)] flex h-[var(--vv-height,100dvh)] flex-col bg-nuit pb-[var(--nav-space)] text-or-pale sm:px-6 sm:pt-6">
-      <div className={`${CARD} min-h-0 pt-[env(safe-area-inset-top)] ${GLOWS.top}`}>{children}</div>
+    <div data-screen className="fixed inset-x-0 bottom-0 top-[var(--vv-top,0px)] flex h-[var(--vv-height,auto)] flex-col bg-nuit pb-[calc(4.25rem+env(safe-area-inset-bottom))] text-or-pale sm:px-6 sm:pb-[6.25rem] sm:pt-6">
+      <div className={`${CARD} min-h-0 overflow-clip pt-[env(safe-area-inset-top)] ${GLOWS.top}`}>{children}</div>
     </div>
   );
 }
