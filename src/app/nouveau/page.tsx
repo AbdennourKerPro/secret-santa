@@ -16,7 +16,7 @@ export default function NewSanta() {
           <PageTitle kicker="On emballe ?">Nouveau Secret Santa</PageTitle>
           <ElfWorkshop className="mx-auto mt-6 w-full max-w-[360px] lg:max-w-[460px]" />
         </div>
-        <Suspense fallback={<p className="text-or-pale">Chargement?</p>}><OrganizerForm /></Suspense>
+        <Suspense fallback={<p className="text-or-pale">Chargement…</p>}><OrganizerForm /></Suspense>
       </main>
     </Frame>
   );
