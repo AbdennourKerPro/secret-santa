@@ -100,24 +100,29 @@ export async function sendMessage(access: EventAccess, role: "out" | "in", formD
     .from(participant)
     .where(eq(participant.id, fromGiver ? a.receiverId : a.giverId))
     .limit(1);
-  const path = giftPath(s.id) + (fromGiver ? "/pere-noel" : "/tire-au-sort");
-  // Shown on a locked screen: never a name, never the message.
-  after(() => notifyAccount(other?.accountId, {
-    title: fromGiver ? "Ton Père Noël secret t’a écrit" : "Tu as un nouveau message secret",
-    body: s.name, url: path, tag: path,
-  }));
-
-  if (shouldMail && other) {
-    const [ev] = await db().select({ name: santa.name }).from(santa).where(eq(santa.id, s.id)).limit(1);
+  // The message is saved: the writer does not wait for the notification or the mail.
+  if (other) after(async () => {
+    const path = giftPath(s.id) + (fromGiver ? "/pere-noel" : "/tire-au-sort");
+    // Shown on a locked screen: never a name, never the message.
+    const notified = await notifyAccount(other.accountId, {
+      title: fromGiver ? "Ton Père Noël secret t’a écrit" : "Tu as un nouveau message secret",
+      body: s.name, url: path, tag: path,
+    });
+    if (!shouldMail) return;
     try {
-      await sendMail({ to: other.email, ...messageMail({ santaName: ev?.name ?? s.name, toName: other.name, fromGiver, senderName: p.name,
-        url: accountsEnabled() && other.accountId ? appUrl() + path : undefined }) });
+      // The mail only replaces a notification that reached no phone.
+      if (!notified) {
+        const [ev] = await db().select({ name: santa.name }).from(santa).where(eq(santa.id, s.id)).limit(1);
+        await sendMail({ to: other.email, ...messageMail({ santaName: ev?.name ?? s.name, toName: other.name, fromGiver, senderName: p.name,
+          url: accountsEnabled() && other.accountId ? appUrl() + path : undefined }) });
+        return;
+      }
     } catch (err) {
       console.error("Mail de notification non envoyé", err); // the message itself is saved
-      // The mail did not go out: free the daily slot so the next message can try again.
-      if (saved) await db().update(message).set({ notifiedAt: null }).where(eq(message.id, saved.id));
     }
-  }
+    // No mail went out: free the daily slot so the next message can send one if needed.
+    await db().update(message).set({ notifiedAt: null }).where(eq(message.id, saved.id));
+  });
   revalidatePath(giftAccessPath(access), "layout");
   return { ok: "Envoyé.", at: Date.now() };
 }

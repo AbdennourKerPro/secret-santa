@@ -72,16 +72,17 @@ async function deliver(target: typeof pushSubscription.$inferSelect, notice: Not
   }
 }
 
-/** Best effort, never throws: mails remain the reliable channel. */
+/** Never throws. True when at least one phone's notification service accepted it: otherwise, send a mail. */
 export async function notifyAccount(accountId: string | null | undefined, notice: Notice) {
-  if (!accountId || !accountsEnabled()) return;
+  if (!accountId || !accountsEnabled()) return false;
   try {
     const targets = await db().select({ target: pushSubscription }).from(pushSubscription)
       .innerJoin(accountSession, eq(accountSession.tokenHash, pushSubscription.sessionHash))
       .where(and(eq(accountSession.accountId, accountId), gt(accountSession.expiresAt, new Date())));
-    await Promise.all(targets.map(({ target }) => deliver(target, notice)));
+    return (await Promise.all(targets.map(({ target }) => deliver(target, notice)))).includes(true);
   } catch {
     console.error("Notifications non envoyées");
+    return false;
   }
 }
 
