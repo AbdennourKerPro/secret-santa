@@ -9,7 +9,9 @@ import { RecoveryForm } from "./RecoveryForm";
 import { accountsEnabled } from "@/lib/account/config";
 import { currentAccount } from "@/lib/account/session";
 import { accountLinkClass } from "../compte/AccountPanel";
+import { pushKeys } from "@/lib/push";
 import { AccountEvents } from "./AccountEvents";
+import { NotificationPanel } from "./NotificationPanel";
 
 export const metadata = { title: "Mes Secret Santa", robots: { index: false } };
 
@@ -39,6 +41,7 @@ async function Events() {
   if (!accountsEnabled()) return <><SavedList /><RecoveryForm /></>;
   return <>
     {owner ? <AccountEvents owner={owner} /> : <PillLink href="/connexion">Me connecter</PillLink>}
+    {owner && <NotificationPanel ownerId={owner.id} publicKey={(await pushKeys()).publicKey} />}
     <details className="mt-8">
       <summary className="cursor-pointer text-sm text-or-pale/90">Accès organisateur par lien</summary>
       <div className="mt-3"><SavedList /><RecoveryForm /></div>

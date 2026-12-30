@@ -2,10 +2,12 @@
 
 import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { assignment, db, message, participant, santa, wishlist } from "@/db";
 import { appUrl, messageMail, sendMail } from "@/lib/mail";
 import { giftAccessPath, participantAccess, type EventAccess } from "@/lib/account/event-access";
 import { accountsEnabled, giftPath } from "@/lib/account/config";
+import { notifyAccount } from "@/lib/push";
 import { receiverOf } from "@/lib/queries";
 import { jpegSize, MAX_IMAGE_BYTES } from "@/lib/message-image";
 import { captionSchema, fieldErrors, MAX_THREAD_IMAGES, MAX_THREAD_MESSAGES, messageSchema, wishlistSchema, type FieldErrors } from "@/lib/validation";
@@ -93,22 +95,27 @@ export async function sendMessage(access: EventAccess, role: "out" | "in", formD
     })
     .returning({ id: message.id });
 
-  if (shouldMail) {
-    const [other] = await db()
-      .select({ name: participant.name, email: participant.email, accountId: participant.accountId })
-      .from(participant)
-      .where(eq(participant.id, fromGiver ? a.receiverId : a.giverId))
-      .limit(1);
-    if (other) {
-      const [ev] = await db().select({ name: santa.name }).from(santa).where(eq(santa.id, s.id)).limit(1);
-      try {
-        await sendMail({ to: other.email, ...messageMail({ santaName: ev?.name ?? s.name, toName: other.name, fromGiver, senderName: p.name, url: accountsEnabled() && other.accountId
-          ? appUrl() + giftPath(s.id) + (fromGiver ? "/pere-noel" : "/tire-au-sort") : undefined }) });
-      } catch (err) {
-        console.error("Mail de notification non envoyé", err); // the message itself is saved
-        // The mail did not go out: free the daily slot so the next message can try again.
-        if (saved) await db().update(message).set({ notifiedAt: null }).where(eq(message.id, saved.id));
-      }
+  const [other] = await db()
+    .select({ name: participant.name, email: participant.email, accountId: participant.accountId })
+    .from(participant)
+    .where(eq(participant.id, fromGiver ? a.receiverId : a.giverId))
+    .limit(1);
+  const path = giftPath(s.id) + (fromGiver ? "/pere-noel" : "/tire-au-sort");
+  // Shown on a locked screen: never a name, never the message.
+  after(() => notifyAccount(other?.accountId, {
+    title: fromGiver ? "Ton Père Noël secret t’a écrit" : "Tu as un nouveau message secret",
+    body: s.name, url: path, tag: path,
+  }));
+
+  if (shouldMail && other) {
+    const [ev] = await db().select({ name: santa.name }).from(santa).where(eq(santa.id, s.id)).limit(1);
+    try {
+      await sendMail({ to: other.email, ...messageMail({ santaName: ev?.name ?? s.name, toName: other.name, fromGiver, senderName: p.name,
+        url: accountsEnabled() && other.accountId ? appUrl() + path : undefined }) });
+    } catch (err) {
+      console.error("Mail de notification non envoyé", err); // the message itself is saved
+      // The mail did not go out: free the daily slot so the next message can try again.
+      if (saved) await db().update(message).set({ notifiedAt: null }).where(eq(message.id, saved.id));
     }
   }
   revalidatePath(giftAccessPath(access), "layout");

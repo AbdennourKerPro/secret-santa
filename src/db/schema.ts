@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, customType, foreignKey, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, date } from "drizzle-orm/pg-core";
+import { boolean, check, customType, foreignKey, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, date } from "drizzle-orm/pg-core";
 
 const time = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -23,6 +23,21 @@ export const accountSession = pgTable("account_session", {
   createdAt: time("created_at").notNull().defaultNow(),
   expiresAt: time("expires_at").notNull(),
 }, (t) => [index("account_session_account_idx").on(t.accountId), index("account_session_expiry_idx").on(t.expiresAt)]);
+
+/** One phone or browser that accepts notifications. Tied to its session: signing out also silences it. */
+export const pushSubscription = pgTable("push_subscription", {
+  sessionHash: text("session_hash").primaryKey().references(() => accountSession.tokenHash, { onDelete: "cascade" }),
+  endpoint: text("endpoint").notNull().unique(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  createdAt: time("created_at").notNull().defaultNow(),
+});
+
+/** The single key that signs notifications, created on first use. Replacing it cancels every subscription. */
+export const pushKey = pgTable("push_key", {
+  id: integer("id").primaryKey().default(1),
+  privateKey: text("private_key").notNull(),
+}, (t) => [check("push_key_single", sql`${t.id} = 1`)]);
 
 export const accountLink = pgTable("account_link", {
   id: uuid("id").primaryKey().defaultRandom(),
