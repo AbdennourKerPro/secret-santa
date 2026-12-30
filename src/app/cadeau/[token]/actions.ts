@@ -6,11 +6,11 @@ import { after } from "next/server";
 import { assignment, db, message, participant, santa, wishlist } from "@/db";
 import { appUrl, messageMail, sendMail } from "@/lib/mail";
 import { giftAccessPath, participantAccess, type EventAccess } from "@/lib/account/event-access";
-import { accountsEnabled, giftPath } from "@/lib/account/config";
+import { accountsEnabled, giftPath, UUID } from "@/lib/account/config";
 import { notifyAccount } from "@/lib/push";
-import { receiverOf } from "@/lib/queries";
+import { giverOf, receiverOf } from "@/lib/queries";
 import { jpegSize, MAX_IMAGE_BYTES } from "@/lib/message-image";
-import { captionSchema, fieldErrors, MAX_THREAD_IMAGES, MAX_THREAD_MESSAGES, messageSchema, wishlistSchema, type FieldErrors } from "@/lib/validation";
+import { captionSchema, fieldErrors, MAX_THREAD_IMAGES, MAX_THREAD_MESSAGES, messageSchema, REACTIONS, wishlistSchema, type FieldErrors, type Reaction } from "@/lib/validation";
 
 const MAIL_INTERVAL_MS = 24 * 60 * 60_000;
 
@@ -125,4 +125,21 @@ export async function sendMessage(access: EventAccess, role: "out" | "in", formD
   });
   revalidatePath(giftAccessPath(access), "layout");
   return { ok: "Envoyé.", at: Date.now() };
+}
+
+/** Sets, replaces or (null) removes my reaction to a message, mine or theirs. Silent: no notification, no mail. */
+export async function reactToMessage(access: EventAccess, role: "out" | "in", messageId: string, reaction: Reaction | null): Promise<ActionState> {
+  const { p, s } = await participantAccess(access);
+  if (!s.drawnAt || !p.openedAt || (role !== "out" && role !== "in")) return { error: "Conversation indisponible." };
+  if (typeof messageId !== "string" || !UUID.test(messageId) || (reaction !== null && !REACTIONS.includes(reaction))) return { error: "Réaction impossible." };
+  const giverId = role === "out" ? p.id : await giverOf(p.id);
+  if (!giverId) return { error: "Conversation introuvable." };
+  const changed = await db()
+    .update(message)
+    .set(role === "out" ? { giverReaction: reaction } : { receiverReaction: reaction })
+    .where(and(eq(message.id, messageId), eq(message.giverId, giverId)))
+    .returning({ id: message.id });
+  if (!changed.length) return { error: "Message introuvable." };
+  revalidatePath(giftAccessPath(access), "layout");
+  return { ok: "Réaction enregistrée." };
 }

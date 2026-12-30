@@ -9,9 +9,7 @@ import { Notice } from "@/components/Field";
 import { shrinkImage } from "@/lib/shrink-image";
 import { MAX_MESSAGE } from "@/lib/validation";
 import { sendMessage } from "./actions";
-import { Picture, type ChatImage } from "./Picture";
-
-export type ChatMessage = { id: string; mine: boolean; body: string; when: string; image?: ChatImage };
+import { Message, type ChatMessage } from "./Message";
 
 type Attachment = { file: File; preview: string };
 
@@ -24,6 +22,7 @@ export function Thread({ access, role, messages, theirLabel, intro, empty, masco
   const [preparing, setPreparing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sending, startSending] = useTransition();
+  const [choosing, setChoosing] = useState<string | null>(null); // the message whose reactions are being picked
   const scrollerRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -36,6 +35,20 @@ export function Thread({ access, role, messages, theirLabel, intro, empty, masco
     }, 20_000);
     return () => clearInterval(t);
   }, [router]);
+
+  // Tapping anywhere else, or Escape, puts the reactions away.
+  useEffect(() => {
+    if (!choosing) return;
+    const close = (event: Event) => {
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !(event.target as Element).closest?.("[data-reactions]")) setChoosing(null);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [choosing]);
 
   // The field grows with the text, up to its max height.
   useLayoutEffect(() => {
@@ -104,26 +117,20 @@ export function Thread({ access, role, messages, theirLabel, intro, empty, masco
           ) : (
             <ul className="mt-auto grid grid-cols-1 gap-2.5 pt-5">
               {messages.map((m) => (
-                <li key={m.id} className={`flex min-w-0 flex-col ${m.mine ? "items-end" : "items-start"}`}>
-                  <span className="sr-only">{m.mine ? "Toi" : theirLabel}</span>
-                  <div className={`max-w-[82%] overflow-hidden rounded-2xl ${m.mine ? "rounded-br-md bg-rouge" : "rounded-bl-md bg-white/10"}`}>
-                    {m.image && <Picture image={m.image} from={m.mine ? "toi" : theirLabel} />}
-                    {m.body && <p className="whitespace-pre-wrap px-3.5 py-2 text-neige [overflow-wrap:anywhere]">{m.body}</p>}
-                  </div>
-                  <span className="mt-1 px-1 text-xs text-or-pale/60">{m.when}</span>
-                </li>
+                <Message key={m.id} access={access} role={role} message={m} theirLabel={theirLabel}
+                  choosing={choosing === m.id} onChoosing={(open) => setChoosing(open ? m.id : null)} onError={setError} />
               ))}
             </ul>
           )}
         </div>
       </div>
 
-      <form onSubmit={submit} className="shrink-0 border-t border-or-pale/15 px-3 py-2.5">
+      <form data-composer onSubmit={submit} className="shrink-0 border-t border-or-pale/15 px-3 py-2.5 short:py-1.5">
         {error && <div className="px-1 pb-2 text-sm"><Notice kind="error">{error}</Notice></div>}
         {attachment && (
           <div className="relative mb-2.5 ml-1 w-fit">
             {/* eslint-disable-next-line @next/next/no-img-element -- local preview, nothing to optimize */}
-            <img src={attachment.preview} alt="Image à envoyer" className="h-20 w-20 rounded-xl object-cover" />
+            <img src={attachment.preview} alt="Image à envoyer" className="h-20 w-20 rounded-xl object-cover short:h-11 short:w-11" />
             <button type="button" onClick={() => attach(null)} disabled={sending} aria-label="Retirer l’image" className="absolute -right-3 -top-3 flex h-8 w-8 items-center justify-center rounded-full border border-or-pale/30 bg-nuit text-or-pale">
               <X size={16} aria-hidden="true" />
             </button>
@@ -138,7 +145,7 @@ export function Thread({ access, role, messages, theirLabel, intro, empty, masco
           <textarea
             ref={textRef} id={`msg-${role}`} rows={1} maxLength={MAX_MESSAGE} value={body} readOnly={sending} onChange={(e) => setBody(e.target.value)}
             placeholder={preparing ? "Préparation de l’image…" : "Ton message…"}
-            className="block max-h-32 min-h-11 w-full min-w-0 flex-1 resize-none rounded-[22px] border border-or-pale/30 bg-white/5 px-4 py-2.5 text-base leading-[1.4] text-neige [color-scheme:dark] placeholder:text-or-pale/55 focus:border-or focus:outline-none"
+            className="block max-h-32 short:max-h-[4.25rem] min-h-11 w-full min-w-0 flex-1 resize-none rounded-[22px] border border-or-pale/30 bg-white/5 px-4 py-2.5 text-base leading-[1.4] text-neige [color-scheme:dark] placeholder:text-or-pale/55 focus:border-or focus:outline-none"
           />
           <button type="submit" disabled={!canSend} aria-label={sending ? "Envoi en cours" : "Envoyer le message"} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-neige text-rouge-profond transition hover:bg-or-pale disabled:opacity-40">
             <Send size={19} aria-hidden="true" className={sending ? "animate-pulse" : ""} />

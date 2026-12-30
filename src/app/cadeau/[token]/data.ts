@@ -1,7 +1,7 @@
 import { giftAccessPath, participantAccess, type EventAccess } from "@/lib/account/event-access";
 import { notFound } from "next/navigation";
 import { giverOf, receiverOf, threadMessages } from "@/lib/queries";
-import type { ChatMessage } from "./Thread";
+import type { ChatMessage } from "./Message";
 
 const whenFmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 
@@ -23,5 +23,7 @@ export async function loadThread(access: EventAccess, myId: string, side: "out" 
     image: m.imageWidth && m.imageHeight
       ? { src: `${giftAccessPath(access)}/image/${m.id}`, width: m.imageWidth, height: m.imageHeight }
       : undefined,
+    myReaction: mineIsGiver ? m.giverReaction : m.receiverReaction,
+    theirReaction: mineIsGiver ? m.receiverReaction : m.giverReaction,
   }));
 }

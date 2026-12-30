@@ -87,6 +87,7 @@ describe("comptes sur une copie PostgreSQL isolée", () => {
     await engine.query("insert into message (giver_id, from_giver, body) values ($1, true, 'Quel genre de livre ?')", [giverId]);
     await applyMigration("0003_comptes");
     await applyMigration("0004_images_messages");
+    await applyMigration("0006_reactions");
   }, 30_000);
 
   afterAll(() => engine.close());

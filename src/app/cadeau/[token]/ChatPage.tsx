@@ -19,16 +19,16 @@ export function ChatPage({ kicker, title, listLabel, messages, list }: {
   ];
   return (
     <main className="mx-auto flex min-h-0 w-full max-w-[720px] flex-1 flex-col">
-      <header className="shrink-0 px-4 pt-3 sm:pt-4">
+      <header data-chat-header className="shrink-0 px-4 pt-3 sm:pt-4 short:flex short:items-center short:gap-4 short:pr-14 short:pt-1">
         {/* The right padding leaves room for the snow switch. */}
-        <div className="flex items-center gap-3 pr-14">
+        <div className="flex items-center gap-3 pr-14 short:min-w-0 short:flex-1 short:pr-0">
           <HomeLink />
           <div className="min-w-0">
-            <p className="font-script text-base leading-tight text-or">{kicker}</p>
-            <h1 className="truncate font-display text-2xl font-extralight uppercase leading-tight tracking-tight text-or-pale sm:text-3xl">{title}</h1>
+            <p className="font-script text-base leading-tight text-or short:hidden">{kicker}</p>
+            <h1 className="truncate font-display text-2xl font-extralight uppercase leading-tight tracking-tight text-or-pale sm:text-3xl short:text-xl">{title}</h1>
           </div>
         </div>
-        <div role="tablist" aria-label="Contenu" className="mt-3 grid grid-cols-2 border-b border-or-pale/20">
+        <div role="tablist" aria-label="Contenu" className="mt-3 grid grid-cols-2 border-b border-or-pale/20 short:mt-0 short:w-60 short:shrink-0">
           {tabs.map((t) => (
             <button
               key={t.id}
