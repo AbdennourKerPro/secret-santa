@@ -12,7 +12,7 @@ Sur `/mes-secret-santa`, ouvrir « Accès organisateur par lien » et saisir l�
 
 Le site s’installe sur l’écran d’accueil. Une fois connecté, on active les notifications depuis « Mes Secret Santa ». Sur iPhone (iOS 16.4 ou plus), il faut d’abord installer l’appli depuis Safari.
 
-Une notification part à chaque message et au moment du tirage. Elle ne contient ni nom ni message. L’e-mail du tirage part toujours. Celui d’un message ne part que si aucune notification n’a pu être envoyée, au plus une fois par jour dans chaque sens. Une réaction à un message ne déclenche ni notification ni e-mail. L’abonnement est lié à la session : la déconnexion arrête les notifications sur l’appareil.
+Une notification part à chaque message et au moment du tirage. Elle ne contient ni nom ni message. L’e-mail du tirage part toujours. Celui d’un message ne part que si aucune notification n’a pu être envoyée, au plus une fois par jour dans chaque sens. La première réaction à un message reçu envoie aussi une notification à son auteur, jamais d’e-mail. L’abonnement est lié à la session : la déconnexion arrête les notifications sur l’appareil.
 
 La clé de signature est créée à la première visite et conservée dans `push_key`. Supprimer cette ligne oblige tout le monde à réactiver les notifications.
 

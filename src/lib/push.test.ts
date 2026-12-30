@@ -8,7 +8,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { generateRequestDetails, sendNotification } from "web-push";
 import * as schema from "@/db/schema";
-import { sendMessage } from "@/app/cadeau/[token]/actions";
+import { reactToMessage, sendMessage } from "@/app/cadeau/[token]/actions";
 import { runDraw } from "@/app/orga/[token]/actions";
 import { sendMail } from "@/lib/mail";
 import { hashToken, newToken } from "@/lib/tokens";
@@ -178,6 +178,28 @@ it("prévient du tirage puis de chaque message, et n’envoie un mail que sans n
     expect(sent()).toEqual([{ endpoint: to.endpoint, title, body: "Noël en famille", url: gift + page, tag: gift + page }]);
   }
   expect(sendMail).toHaveBeenCalledTimes(3); // the draw only: every message reached a phone
+
+  // A first reaction notifies the author of the message, in both directions.
+  const thread = await sql.select().from(schema.message).where(eq(schema.message.giverId, pairs[0].giverId));
+  const fromGiver = thread.find((m) => m.fromGiver)!.id;
+  const fromReceiver = thread.find((m) => !m.fromGiver)!.id;
+  for (const [from, to, role, id, title, page] of [
+    [giver, receiver, "out", fromReceiver, "Ton Père Noël secret a réagi à ton message", "/pere-noel"],
+    [receiver, giver, "in", fromGiver, "Quelqu’un a réagi à ton message secret", "/tire-au-sort"],
+  ] as const) {
+    send.mockClear();
+    expect(await as(from.secret, () => reactToMessage(access, role, id, "❤️"))).toMatchObject({ ok: expect.any(String) });
+    expect(sent()).toEqual([{ endpoint: to.endpoint, title, body: "Noël en famille", url: gift + page, tag: `${gift}${page}#reaction` }]);
+    // Changing it, removing it or reacting to one's own message stays silent.
+    send.mockClear();
+    await as(from.secret, () => reactToMessage(access, role, id, "👍"));
+    await as(from.secret, () => reactToMessage(access, role, id, null));
+    await as(from.secret, () => reactToMessage(access, role, role === "out" ? fromGiver : fromReceiver, "😂"));
+    expect(send).not.toHaveBeenCalled();
+  }
+  send.mockRejectedValueOnce(new Error("service en panne"));
+  expect(await as(giver.secret, () => reactToMessage(access, "out", fromReceiver, "🎅"))).toMatchObject({ ok: expect.any(String) });
+  expect(sendMail).toHaveBeenCalledTimes(3); // never a mail for a reaction
 
   // Without a working phone, the mail comes back, at most once a day and per direction.
   const write = () => as(giver.secret, () => sendMessage(access, "out", form));
