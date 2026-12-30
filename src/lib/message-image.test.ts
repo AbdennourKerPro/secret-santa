@@ -8,6 +8,7 @@ import { hashToken, newToken } from "@/lib/tokens";
 const fixtures = vi.hoisted(() => ({ adapter: undefined as unknown as ReturnType<typeof drizzle<typeof schema>> }));
 vi.mock("@/db", async () => ({ ...await import("@/db/schema"), db: () => fixtures.adapter }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("@/lib/mail", () => ({ appUrl: () => "", messageMail: () => ({}), sendMail: vi.fn() }));
 import { sendMessage } from "@/app/cadeau/[token]/actions";
 import { loadThread } from "@/app/cadeau/[token]/data";

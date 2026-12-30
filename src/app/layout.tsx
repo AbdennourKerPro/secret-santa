@@ -11,6 +11,7 @@ const christmas = Mountains_of_Christmas({ variable: "--font-christmas", subsets
 export const metadata: Metadata = {
   title: "Secret Santa",
   description: "Organise ton Secret Santa : tirage au sort confidentiel et e-mails pour chaque participant.",
+  appleWebApp: { title: "Secret Santa" },
 };
 
 export const viewport: Viewport = { viewportFit: "cover", themeColor: "#1c0408" };

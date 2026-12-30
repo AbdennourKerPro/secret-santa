@@ -2,6 +2,7 @@
 
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { assignment, db, participant, santa } from "@/db";
 import { drawCycle } from "@/lib/draw";
 import { appUrl, participantMail, reminderMail, sendMail } from "@/lib/mail";
@@ -10,6 +11,7 @@ import { accountsEnabled, giftPath } from "@/lib/account/config";
 import { organizerAccess, organizerAccessPath, type EventAccess } from "@/lib/account/event-access";
 import { approveInvitation, deliverInvitation } from "@/lib/account/invitations";
 import { lockEmail } from "@/lib/account/store";
+import { notifyAccount } from "@/lib/push";
 import { hashToken, newToken } from "@/lib/tokens";
 import { eventSchema, fieldErrors, MAX_PARTICIPANTS, participantSchema, type FieldErrors } from "@/lib/validation";
 
@@ -108,6 +110,9 @@ export async function runDraw(access: EventAccess, _prev: ActionState): Promise<
   }).catch(() => ({ error: "Le tirage a échoué. Vérifie son état avant de réessayer." } as const));
   if (!("people" in draw) || !draw.people) return { error: draw.error };
   const { people, tokens } = draw;
+  after(() => Promise.all(people.map((p) => notifyAccount(p.accountId, {
+    title: "Le tirage est fait !", body: `${s.name} : découvre à qui tu offres un cadeau.`, url: giftPath(s.id), tag: giftPath(s.id),
+  }))));
 
   const results = await Promise.allSettled(
     people.map(async (p) => {

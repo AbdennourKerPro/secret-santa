@@ -8,6 +8,14 @@ Stack : Next.js (App Router) + TypeScript + Tailwind, Neon Postgres + Drizzle, R
 
 Sur `/mes-secret-santa`, ouvrir « Accès organisateur par lien » et saisir l’adresse organisateur. Les liens de récupération expirent après une heure. La confirmation renouvelle l’accès organisateur historique.
 
+## Appli et notifications
+
+Le site s’installe sur l’écran d’accueil. Une fois connecté, on active les notifications depuis « Mes Secret Santa ». Sur iPhone (iOS 16.4 ou plus), il faut d’abord installer l’appli depuis Safari.
+
+Une notification part à chaque message et au moment du tirage. Elle ne contient ni nom ni message. Les e-mails sont conservés. L’abonnement est lié à la session : la déconnexion arrête les notifications sur l’appareil.
+
+La clé de signature est créée à la première visite et conservée dans `push_key`. Supprimer cette ligne oblige tout le monde à réactiver les notifications.
+
 ## Développement
 
 ```bash
