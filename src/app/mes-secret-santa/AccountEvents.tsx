@@ -104,6 +104,10 @@ export async function AccountEvents({ owner, children }: { owner: { id: string; 
         <p className="min-w-0 break-all text-or-pale/85">{owner.email}</p>
         <form action={logout}><button className={buttonClass({ variant: "quiet", size: "sm" })}>Se déconnecter</button></form>
       </div>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <ButtonLink href="/confidentialite" variant="quiet" size="sm">Confidentialité</ButtonLink>
+        <ButtonLink href="/compte/supprimer" variant="quiet" size="sm">Supprimer mon compte</ButtonLink>
+      </div>
     </section>
   </>;
 }

@@ -13,7 +13,7 @@ import { useReveal } from "./RevealState";
  * The gift box that opens on the participant's very first visit. Once the server has recorded
  * opened_at, later visits go straight to the name, without the box.
  */
-export function Reveal({ access, base, initialReceiver }: { access: EventAccess; base: string; initialReceiver: string | null }) {
+export function Reveal({ access, base, initialReceiver, gone }: { access: EventAccess; base: string; initialReceiver: string | null; gone: boolean }) {
   // Initial state only: when the server re-renders after the first opening, the animation keeps going.
   const [receiverName, setReceiverName] = useState(initialReceiver);
   const [animated] = useState(!initialReceiver);
@@ -86,9 +86,9 @@ export function Reveal({ access, base, initialReceiver }: { access: EventAccess;
               <MascotIcon kind="santa" size={84} />
               <MascotIcon kind="elf" size={64} />
             </div>
-            <p className="mt-3 text-or-pale">Chut, c&rsquo;est un secret !</p>
+            <p className="mx-auto mt-3 max-w-sm text-balance text-or-pale">{gone ? "Cette personne ne participe plus. Vois avec l’organisateur ce que devient ton cadeau." : "Chut, c’est un secret !"}</p>
             <div className="mt-7 grid gap-3 sm:flex sm:justify-center">
-              <ButtonLink href={`${base}/tire-au-sort`} className="[overflow-wrap:anywhere]">Écrire à {receiverName}</ButtonLink>
+              {!gone && <ButtonLink href={`${base}/tire-au-sort`} className="[overflow-wrap:anywhere]">Écrire à {receiverName}</ButtonLink>}
               <ButtonLink href={`${base}/pere-noel#liste`} variant="secondary">Remplir ma liste</ButtonLink>
             </div>
           </motion.div>

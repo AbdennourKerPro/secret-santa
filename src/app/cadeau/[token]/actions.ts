@@ -7,6 +7,7 @@ import { assignment, db, message, participant, santa, wishlist } from "@/db";
 import { appUrl, messageMail, sendMail } from "@/lib/mail";
 import { giftAccessPath, participantAccess, type EventAccess } from "@/lib/account/event-access";
 import { accountsEnabled, giftPath, UUID } from "@/lib/account/config";
+import { isGone } from "@/lib/account/deletion";
 import { notifyAccount } from "@/lib/push";
 import { giverOf, receiverOf } from "@/lib/queries";
 import { jpegSize, MAX_IMAGE_BYTES } from "@/lib/message-image";
@@ -72,6 +73,15 @@ export async function sendMessage(access: EventAccess, role: "out" | "in", formD
     .limit(1);
   if (!a) return { error: "Conversation introuvable.", at: Date.now() };
 
+  const [other] = await db()
+    .select({ name: participant.name, email: participant.email, accountId: participant.accountId })
+    .from(participant)
+    .where(eq(participant.id, fromGiver ? a.receiverId : a.giverId))
+    .limit(1);
+  if (!other || isGone(other)) {
+    return { error: fromGiver ? "Cette personne a supprimé son compte : elle ne peut plus te lire." : "Ton Père Noël secret a supprimé son compte et ne peut plus te lire.", at: Date.now() };
+  }
+
   const [{ count, images }] = await db()
     .select({ count: sql<number>`count(*)::int`, images: sql<number>`count(${message.imageWidth})::int` })
     .from(message).where(eq(message.giverId, a.giverId));
@@ -95,13 +105,8 @@ export async function sendMessage(access: EventAccess, role: "out" | "in", formD
     })
     .returning({ id: message.id });
 
-  const [other] = await db()
-    .select({ name: participant.name, email: participant.email, accountId: participant.accountId })
-    .from(participant)
-    .where(eq(participant.id, fromGiver ? a.receiverId : a.giverId))
-    .limit(1);
   // The message is saved: the writer does not wait for the notification or the mail.
-  if (other) after(async () => {
+  after(async () => {
     const path = giftPath(s.id) + (fromGiver ? "/pere-noel" : "/tire-au-sort");
     // Shown on a locked screen: never a name, never the message.
     const notified = await notifyAccount(other.accountId, {

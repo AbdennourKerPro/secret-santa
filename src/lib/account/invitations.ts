@@ -144,7 +144,7 @@ export async function deliverInvitation(santaId: string, email: string, resend =
 
 export async function cleanupAccounts() {
   const now = new Date();
-  const results = await db().batch([
+  const results = await Promise.all([
     db().delete(accountSession).where(lt(accountSession.expiresAt, now)).returning({ id: accountSession.tokenHash }),
     db().delete(accountLink).where(lt(accountLink.expiresAt, now)).returning({ id: accountLink.id }),
     db().delete(accountRateLimit).where(lt(accountRateLimit.expiresAt, now)).returning({ id: accountRateLimit.key }),

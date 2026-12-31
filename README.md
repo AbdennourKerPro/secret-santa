@@ -14,6 +14,12 @@ Ajouter un participant lui envoie une invitation au nom de l’organisateur. Son
 
 Pour que personne n’utilise le site pour envoyer des e-mails en masse, chaque compte peut créer 5 événements et envoyer 60 invitations par jour. Une adresse reçoit au plus 5 invitations par jour et un participant 3 rappels. Les valeurs sont dans `src/lib/account/rate-limit.ts`. Les noms ne peuvent pas contenir d’adresse de site. Le quota d’envoi de Resend s’applique en plus, tous événements confondus.
 
+## Données personnelles
+
+`/confidentialite` explique ce que le site garde et qui peut le lire. Mettre à jour cette page quand une nouvelle donnée est enregistrée ou qu’un service change. L’adresse de contact vient de `CONTACT_EMAIL`. Elle est lue au moment du build : redéployer après un changement.
+
+« Supprimer mon compte », en bas de « Mes Secret Santa », demande le mot de passe et efface tout immédiatement. Un événement sans tirage disparaît avec son organisateur. Après le tirage, il reste pour les autres : la personne partie devient « Compte supprimé », avec une adresse vide, sans liste, message, photo ni réaction. Un événement que tout le monde a quitté est effacé. Une personne sans compte doit passer par l’adresse de contact.
+
 ## Appli et notifications
 
 Le site s’installe sur l’écran d’accueil. Une fois connecté, on active les notifications depuis « Mes Secret Santa ». Sur iPhone (iOS 16.4 ou plus), il faut d’abord installer l’appli depuis Safari.

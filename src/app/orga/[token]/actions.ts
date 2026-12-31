@@ -1,6 +1,6 @@
 "use server";
 
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { assignment, db, participant, santa } from "@/db";
@@ -9,6 +9,7 @@ import { appUrl, MailError, participantMail, reminderMail, sendMail, sendMails }
 import { inTransaction } from "@/db/transaction";
 import { accountsEnabled, giftPath } from "@/lib/account/config";
 import { organizerAccess, organizerAccessPath, type EventAccess } from "@/lib/account/event-access";
+import { isGone } from "@/lib/account/deletion";
 import { approveInvitation, deliverInvitation } from "@/lib/account/invitations";
 import { allowDaily, DAILY } from "@/lib/account/rate-limit";
 import { lockEmail } from "@/lib/account/store";
@@ -146,7 +147,7 @@ export async function resendUnsent(access: EventAccess, _prev: ActionState): Pro
   const s = await organizerAccess(access);
   if (!s.drawnAt) return { error: "Le tirage n’est pas encore fait." };
   const people = await db().select().from(participant)
-    .where(and(eq(participant.santaId, s.id), isNull(participant.emailSentAt))).orderBy(asc(participant.createdAt));
+    .where(and(eq(participant.santaId, s.id), isNull(participant.emailSentAt), ne(participant.email, ""))).orderBy(asc(participant.createdAt));
   const tokens = new Map(people.map((p) => [p.id, newToken()]));
   await inTransaction(async (tx) => {
     for (const p of people) await tx.update(participant).set({ tokenHash: hashToken(tokens.get(p.id)!) }).where(eq(participant.id, p.id));
@@ -169,6 +170,7 @@ export async function sendReminder(access: EventAccess, participantId: string, _
   if (!s.drawnAt) return { status: "error", message: "Le tirage n'est pas encore fait." };
   const [p] = await db().select().from(participant).where(and(eq(participant.id, participantId), eq(participant.santaId, s.id))).limit(1);
   if (!p) return { status: "error", message: "Participant introuvable." };
+  if (isGone(p)) return { status: "error", message: "Cette personne a supprimé son compte." };
 
   if (!await allowDaily("reminder", p.id)) return { status: "error", message: `Déjà ${DAILY.reminder} e-mails aujourd’hui. Réessaie demain.` };
 

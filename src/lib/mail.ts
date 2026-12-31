@@ -119,7 +119,7 @@ export function invitationMail(p: {
   const step = p.hasAccount ? "Tu as déjà un compte : connecte-toi pour retrouver cet événement."
     : "Crée ton compte pour participer. Il te suffit de choisir un mot de passe.";
   const later = p.hasAccount ? "" : `Ce lien est valable 7 jours. Ensuite, va sur ${appUrl()} et choisis « Créer un compte » avec cette adresse. `;
-  const note = `${later}Tu ne connais pas ${p.organizerName} ? Ignore simplement ce message.`;
+  const note = `${later}Tu ne connais pas ${p.organizerName} ? Ignore simplement ce message. Ton prénom et ton adresse ont été saisis par ${p.organizerName}. Ce que le site en fait : ${appUrl()}/confidentialite`;
   return {
     subject: `${p.organizerName} t’invite au Secret Santa « ${p.santaName} »`,
     html: layout(p.santaName, `<p>Bonjour ${esc(p.participantName)},</p>
