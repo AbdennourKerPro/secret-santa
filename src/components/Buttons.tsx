@@ -6,6 +6,8 @@ const VARIANTS = {
   secondary: "bg-white/10 text-neige ring-1 ring-inset ring-white/15 hover:bg-white/[0.17]",
   /** Side actions: recognisable as a button, without competing with the others. */
   quiet: "bg-white/[0.06] text-or-pale hover:bg-white/[0.13] hover:text-neige",
+  /** Erases something for good. */
+  danger: "bg-[#ffb3bd] text-[#5c0a18] hover:bg-[#ffc9d0]",
 } as const;
 const SIZES = { md: "min-h-12 px-6 py-2.5 text-base", sm: "min-h-10 px-4 py-2 text-sm" } as const;
 

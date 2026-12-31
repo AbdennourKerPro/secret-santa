@@ -2,6 +2,7 @@ import { organizerAccess, organizerAccessPath, type EventAccess } from "@/lib/ac
 import { Suspense } from "react";
 import { CalendarDays, Check, Eye, Mail, Trash2, Wallet } from "lucide-react";
 import { accountsEnabled } from "@/lib/account/config";
+import { isGone } from "@/lib/account/deletion";
 import { Frame, PageTitle, panelClass } from "@/components/Frame";
 import { MascotIcon } from "@/components/mascots/Mascots";
 import { SantaList } from "@/components/scenes/SantaList";
@@ -88,7 +89,7 @@ async function Dashboard({ credential }: { credential: Promise<EventAccess> }) {
           <li className="flex items-center gap-2.5"><Wallet size={18} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />{s.budget} {s.currency} par cadeau</li>
         </ul>
         <EditEvent access={access} name={s.name} exchangeDate={s.exchangeDate} budget={s.budget} message={s.message} drawn={drawn} />
-        <NextStep access={access} people={people} drawn={drawn} />
+        <NextStep access={access} people={people.filter((p) => !isGone(p))} drawn={drawn} />
         <SantaList className="mx-auto mt-10 hidden w-full max-w-[220px] lg:block" />
       </div>
 
@@ -109,10 +110,10 @@ async function Dashboard({ credential }: { credential: Promise<EventAccess> }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-neige">{p.name}</p>
-                  <p className="truncate text-sm text-or-pale/75">{p.email}</p>
-                  {drawn && <div className="mt-2"><Status p={p} drawn={drawn} /></div>}
+                  <p className="truncate text-sm text-or-pale/75">{isGone(p) ? "Cette personne ne participe plus." : p.email}</p>
+                  {drawn && !isGone(p) && <div className="mt-2"><Status p={p} drawn={drawn} /></div>}
                 </div>
-                {drawn ? (
+                {drawn ? !isGone(p) && (
                   <ReminderButton access={access} participantId={p.id} name={p.name} failed={!p.emailSentAt} />
                 ) : (
                   <form action={removeParticipant.bind(null, access, p.id)}>

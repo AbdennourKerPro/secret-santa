@@ -4,7 +4,7 @@ import { Eye, EyeOff, MailCheck } from "lucide-react";
 import { useActionState, useState } from "react";
 import { buttonClass, ButtonLink, SubmitButton } from "@/components/Buttons";
 import { Field, inputClass, Notice } from "@/components/Field";
-import { confirmLink, login, requestLink, type FormState } from "./actions";
+import { confirmLink, login, removeAccount, requestLink, type FormState } from "./actions";
 import type { Purpose } from "@/lib/account/store";
 
 function Email({ initial, readOnly }: { initial?: string; readOnly?: boolean }) {
@@ -46,6 +46,20 @@ export function LoginForm({ next }: { next: string }) {
       <div className="grid gap-3 pt-1">
         <SubmitButton pending={pending}>Se connecter</SubmitButton>
         <ButtonLink href="/compte/mot-de-passe-oublie" variant="quiet" size="sm" className="justify-self-center">Mot de passe oublié ?</ButtonLink>
+      </div>
+    </form>
+  );
+}
+
+export function DeleteForm() {
+  const [state, submit, pending] = useActionState<FormState, FormData>(removeAccount, {});
+  return (
+    <form action={submit} className="grid gap-5">
+      <Password existing hint="Pour vérifier que c’est bien toi." />
+      {state.error && <Notice kind="error">{state.error}</Notice>}
+      <div className="grid gap-3">
+        <SubmitButton pending={pending} variant="danger">Supprimer mon compte</SubmitButton>
+        <ButtonLink href="/mes-secret-santa" variant="secondary">Garder mon compte</ButtonLink>
       </div>
     </form>
   );

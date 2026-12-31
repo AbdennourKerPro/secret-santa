@@ -6,10 +6,12 @@ import { after } from "next/server";
 import { account, accountLink, db } from "@/db";
 import { inTransaction } from "@/db/transaction";
 import { accountsEnabled, loginPath, safeReturn } from "@/lib/account/config";
+import { deleteAccount } from "@/lib/account/deletion";
+import { cleanupAccounts } from "@/lib/account/invitations";
 import { sendAccountMail } from "@/lib/account/mail";
 import { hashPassword, validNewPassword, verifyPassword } from "@/lib/account/password";
 import { allowAttempt } from "@/lib/account/rate-limit";
-import { clearSession, sessionSecret, setSession } from "@/lib/account/session";
+import { clearSession, currentAccount, sessionSecret, setSession } from "@/lib/account/session";
 import { completeLink, LINK_AGE, linkBySecret, lockEmail, newSession, type Purpose } from "@/lib/account/store";
 import { hashToken, newToken } from "@/lib/tokens";
 import { emailSchema } from "@/lib/validation";
@@ -67,6 +69,8 @@ export async function requestLink(mode: "create" | "reset", _state: FormState, f
     } catch {
       console.error("Impossible de traiter une demande de lien de compte.");
     }
+    // Expired sessions, links and counters are of no use: they leave as new requests come in.
+    await cleanupAccounts().catch(() => console.error("Nettoyage des accès expirés impossible."));
   });
   return { notice };
 }
@@ -92,6 +96,24 @@ export async function confirmLink(purpose: Purpose, secret: string, _state: Form
   if (result.status === "login") redirect(loginPath(safeReturn(link.returnTo)));
   await setSession(result.session);
   redirect(result.next);
+}
+
+/** Asks for the password again: an open session on a borrowed phone is not enough to erase everything. */
+export async function removeAccount(_state: FormState, form: FormData): Promise<FormState> {
+  const owner = await currentAccount();
+  if (!owner) redirect("/connexion");
+  const password = form.get("password");
+  if (!await allowAttempt("login", owner.email)) return { error: "Trop d’essais. Réessaie dans quelques minutes." };
+  const [current] = await db().select({ passwordHash: account.passwordHash }).from(account).where(eq(account.id, owner.id));
+  if (typeof password !== "string" || !await verifyPassword(password, current?.passwordHash)) return { error: "Mot de passe incorrect. Rien n’a été supprimé." };
+  try {
+    await deleteAccount(owner);
+  } catch (e) {
+    console.error("Suppression de compte impossible", e);
+    return { error: "La suppression n’a pas marché et rien n’a été effacé. Réessaie dans un instant." };
+  }
+  await clearSession();
+  redirect("/compte/supprime");
 }
 
 export async function logout() {

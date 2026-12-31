@@ -24,7 +24,7 @@ export async function participantByToken(token: string) {
 export async function receiverOf(giverId: string) {
   const [a] = await db().select({ receiverId: assignment.receiverId }).from(assignment).where(eq(assignment.giverId, giverId)).limit(1);
   if (!a) return null;
-  const [r] = await db().select({ id: participant.id, name: participant.name }).from(participant).where(eq(participant.id, a.receiverId)).limit(1);
+  const [r] = await db().select({ id: participant.id, name: participant.name, gone: sql<boolean>`${participant.email} = ''` }).from(participant).where(eq(participant.id, a.receiverId)).limit(1);
   return r ?? null;
 }
 

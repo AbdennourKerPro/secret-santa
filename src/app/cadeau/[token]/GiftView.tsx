@@ -25,14 +25,14 @@ async function Gift({ credential }: { credential: Promise<EventAccess> }) {
       <h1 className="text-balance break-words text-2xl leading-tight text-neige sm:text-3xl">{s.name}</h1>
       <p className="mt-2 text-or-pale/85">Bonjour {p.name} !</p>
 
-      {receiver ? <Reveal access={access} base={giftAccessPath(access)} initialReceiver={p.openedAt ? receiver.name : null} />
+      {receiver ? <Reveal access={access} base={giftAccessPath(access)} initialReceiver={p.openedAt ? receiver.name : null} gone={receiver.gone} />
         : <p className="my-12 text-or-pale">Le tirage est en préparation. Reviens bientôt !</p>}
 
       <section aria-label="L'événement" className="mt-4 w-full max-w-md border-t border-or-pale/15 pt-6">
         <ul className="grid gap-2 text-or-pale/90">
           <li className="inline-flex items-center justify-center gap-2"><CalendarDays size={18} strokeWidth={1.5} aria-hidden="true" />{formatDate(s.exchangeDate)}</li>
           <li className="inline-flex items-center justify-center gap-2"><Wallet size={18} strokeWidth={1.5} aria-hidden="true" />Budget {s.budget} {s.currency}</li>
-          <li className="inline-flex items-center justify-center gap-2 text-or-pale/90"><UserRound size={18} strokeWidth={1.5} aria-hidden="true" />Organisé par {s.organizerName}</li>
+          {s.organizerName && <li className="inline-flex items-center justify-center gap-2 text-or-pale/90"><UserRound size={18} strokeWidth={1.5} aria-hidden="true" />Organisé par {s.organizerName}</li>}
         </ul>
         {s.message && <blockquote className="mt-5 text-balance font-serif text-lg italic text-neige/90">{`«\u00a0${s.message}\u00a0»`}</blockquote>}
       </section>
