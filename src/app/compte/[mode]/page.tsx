@@ -16,7 +16,7 @@ const pages = {
 type Params = Promise<{ mode: string }>;
 
 export default function RequestPage({ params }: { params: Params }) {
-  return <Suspense fallback={<p className="p-8 text-or-pale/80">Chargement…</p>}><RequestContent params={params} /></Suspense>;
+  return <Suspense fallback={<p className="p-8 text-encre-douce">Chargement…</p>}><RequestContent params={params} /></Suspense>;
 }
 
 async function RequestContent({ params }: { params: Params }) {
@@ -35,7 +35,7 @@ async function RequestContent({ params }: { params: Params }) {
     {page.mode === "create" ? (
       <OtherWay question="Déjà un compte ?">
         <ButtonLink href="/connexion" variant="secondary">Se connecter</ButtonLink>
-        <ButtonLink href="/confidentialite" variant="quiet" size="sm" className="mt-4 justify-self-center">Ce que le site garde sur toi</ButtonLink>
+        <ButtonLink href="/confidentialite" variant="quiet" size="sm" className="justify-self-center">Ce que le site garde sur toi</ButtonLink>
       </OtherWay>
     ) : (
       <OtherWay question="Autres solutions">

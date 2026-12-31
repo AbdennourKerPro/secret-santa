@@ -18,13 +18,13 @@ Pour que personne n’utilise le site pour envoyer des e-mails en masse, chaque 
 
 `/confidentialite` explique ce que le site garde et qui peut le lire. Mettre à jour cette page quand une nouvelle donnée est enregistrée ou qu’un service change. L’adresse de contact vient de `CONTACT_EMAIL`. Elle est lue au moment du build : redéployer après un changement.
 
-« Supprimer mon compte », en bas de « Mes Secret Santa », demande le mot de passe et efface tout immédiatement. Un événement sans tirage disparaît avec son organisateur. Après le tirage, il reste pour les autres : la personne partie devient « Compte supprimé », avec une adresse vide, sans liste, message, photo ni réaction. Un événement que tout le monde a quitté est effacé. Une personne sans compte doit passer par l’adresse de contact.
+« Supprimer mon compte », dans « Mon compte » (menu en haut à droite), demande le mot de passe et efface tout immédiatement. Un événement sans tirage disparaît avec son organisateur. Après le tirage, il reste pour les autres : la personne partie devient « Compte supprimé », avec une adresse vide, sans liste, message, photo ni réaction. Un événement que tout le monde a quitté est effacé. Une personne sans compte doit passer par l’adresse de contact.
 
 « Supprimer l’événement », en bas de la page d’organisation, efface un seul événement pour tout le monde. Après le tirage, une case de confirmation est obligatoire. Si l’échange n’a pas eu lieu, l’organisateur choisit de prévenir ou non les participants, par notification ou à défaut par mail.
 
 ## Appli et notifications
 
-Le site s’installe sur l’écran d’accueil. Une fois connecté, on active les notifications depuis « Mes Secret Santa ». Sur iPhone (iOS 16.4 ou plus), il faut d’abord installer l’appli depuis Safari.
+Le site s’installe sur l’écran d’accueil. Une fois connecté, on active les notifications depuis « Mon compte ». Sur iPhone (iOS 16.4 ou plus), il faut d’abord installer l’appli depuis Safari.
 
 Une notification part à chaque message et au moment du tirage. Elle ne contient ni nom ni message. L’e-mail du tirage part toujours. Celui d’un message ne part que si aucune notification n’a pu être envoyée, au plus une fois par jour dans chaque sens. La première réaction à un message reçu envoie aussi une notification à son auteur, jamais d’e-mail. L’abonnement est lié à la session : la déconnexion arrête les notifications sur l’appareil.
 

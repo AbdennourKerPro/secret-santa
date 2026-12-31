@@ -25,7 +25,7 @@ export function Picture({ image, from }: { image: ChatImage; from: string }) {
         <div className="flex h-full w-full items-center justify-center p-3">
           <img src={image.src} width={image.width} height={image.height} alt={alt} loading="lazy" className="h-auto max-h-full w-auto max-w-full object-contain" />
         </div>
-        <button type="button" aria-label="Fermer l’image" className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-neige">
+        <button type="button" aria-label="Fermer l’image" className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-encre">
           <X size={22} aria-hidden="true" />
         </button>
       </dialog>

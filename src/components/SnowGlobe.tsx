@@ -16,9 +16,11 @@ function seeded(n: number) {
   }));
 }
 const FLAKES = seeded(26);
+// Snow lifted from the ground when the globe is shaken: where each flake starts, and how far it is thrown.
+const FLURRY = seeded(22).map((f, i) => ({ ...f, x: 60 + (f.x - 50) * 0.93, dx: ((i % 5) - 2) * 26, dy: -(110 + f.y), delay: (i % 6) * 0.07 }));
 
 /** Animated snow globe with Santa, a reindeer and an elf. Purely decorative. */
-export function SnowGlobe({ className = "" }: { className?: string }) {
+export function SnowGlobe({ className = "", flurry = false }: { className?: string; flurry?: boolean }) {
   return (
     <svg viewBox="0 0 400 450" className={`snow-globe ${className}`} role="img" aria-label="Boule à neige avec le Père Noël, un renne et un lutin">
       <defs>
@@ -110,6 +112,13 @@ export function SnowGlobe({ className = "" }: { className?: string }) {
             </g>
           ))}
         </g>
+        {flurry && FLURRY.map((f, i) => (
+          <g key={i} className="globe-flurry" style={{ "--dx": `${f.dx}px`, "--dy": `${f.dy.toFixed(0)}px`, animationDelay: `calc(var(--flurry-start, 0s) + ${f.delay}s)` } as React.CSSProperties}>
+            <g transform={`translate(${f.x.toFixed(1)} 318) scale(${(f.size * 0.9).toFixed(2)})`}>
+              <use href={`#g-flake-${f.variant}`} />
+            </g>
+          </g>
+        ))}
       </g>
 
       {/* glass rim and highlights */}

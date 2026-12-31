@@ -42,7 +42,7 @@ export function Reveal({ access, base, initialReceiver, gone }: { access: EventA
   };
 
   return (
-    <div className={`flex w-full flex-col items-center justify-center text-center py-8 ${animated ? "min-h-[360px]" : ""}`}>
+    <div className={`flex w-full flex-col items-center justify-center text-center ${animated ? "min-h-[min(360px,50dvh)] pt-8" : ""}`}>
       <AnimatePresence mode="wait">
         {!receiverName ? (
           <motion.button
@@ -69,7 +69,7 @@ export function Reveal({ access, base, initialReceiver, gone }: { access: EventA
                 <span className="absolute right-0 top-1 h-6 w-8 rotate-[18deg] rounded-full border-4 border-or" />
               </span>
             </span>
-            <span className={buttonClass({ className: "min-h-14 px-8 text-lg group-hover:bg-or-pale" })}>{pending ? "Ouverture…" : "Ouvre ton cadeau"}</span>
+            <span className={buttonClass({ className: "min-h-14 px-8 text-lg group-hover:bg-rouge-profond" })}>{pending ? "Ouverture…" : "Ouvre ton cadeau"}</span>
           </motion.button>
         ) : (
           <motion.div
@@ -79,22 +79,22 @@ export function Reveal({ access, base, initialReceiver, gone }: { access: EventA
             transition={{ duration: dur * 0.6, delay: reduce || !animated ? 0 : 0.3 }}
             aria-live="polite"
           >
-            <p className="font-script text-3xl text-or">Tu offres un cadeau à</p>
-            <p className="mt-1 break-words font-display text-6xl font-extralight uppercase text-neige [text-shadow:0_0_40px_rgba(255,80,100,0.5)] sm:text-8xl">{receiverName}</p>
-            <div className="mt-4 flex items-end justify-center gap-2" aria-hidden="true">
+            <p className="text-lg text-encre-douce">Tu offres un cadeau à</p>
+            <p className="mt-1 break-words font-serif text-[clamp(2.75rem,8.5dvh,3.75rem)] font-medium italic leading-[0.95] tracking-[-0.02em] text-rouge sm:text-8xl">{receiverName}</p>
+            <div className="mt-4 flex items-end [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:[zoom:0.65] short:hidden justify-center gap-2" aria-hidden="true">
               <MascotIcon kind="reindeer" size={64} />
               <MascotIcon kind="santa" size={84} />
               <MascotIcon kind="elf" size={64} />
             </div>
-            <p className="mx-auto mt-3 max-w-sm text-balance text-or-pale">{gone ? "Cette personne ne participe plus. Vois avec l’organisateur ce que devient ton cadeau." : "Chut, c’est un secret !"}</p>
-            <div className="mt-7 grid gap-3 sm:flex sm:justify-center">
+            <p className={`mx-auto mt-2 max-w-sm text-balance text-encre-douce ${gone ? "" : "[@media(max-height:700px)]:hidden"}`}>{gone ? "Cette personne ne participe plus. Vois avec l’organisateur ce que devient ton cadeau." : "Chut, c’est un secret !"}</p>
+            <div className="mt-5 grid gap-2.5 sm:flex short:mt-3 sm:justify-center">
               {!gone && <ButtonLink href={`${base}/tire-au-sort`} className="[overflow-wrap:anywhere]">Écrire à {receiverName}</ButtonLink>}
               <ButtonLink href={`${base}/pere-noel#liste`} variant="secondary">Remplir ma liste</ButtonLink>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-      {error && <p role="alert" className="mt-4 text-or-pale">Impossible d’ouvrir le cadeau. Réessaie dans un instant.</p>}
+      {error && <p role="alert" className="mt-4 text-encre-douce">Impossible d’ouvrir le cadeau. Réessaie dans un instant.</p>}
     </div>
   );
 }

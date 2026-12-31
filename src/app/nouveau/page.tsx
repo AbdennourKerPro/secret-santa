@@ -11,12 +11,12 @@ export const metadata = { title: "Organiser un Secret Santa" };
 export default function NewSanta() {
   return (
     <Frame>
-      <main className="mx-auto grid w-full max-w-5xl flex-1 gap-8 px-5 pb-16 pt-6 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
-        <div className="lg:sticky lg:top-10 lg:self-start">
-          <PageTitle lead="Commence par l’essentiel. Tu ajouteras les participants juste après.">Organiser un Secret Santa</PageTitle>
+      <main className="mx-auto grid w-full max-w-5xl flex-1 content-start gap-5 px-5 pb-8 pt-3 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+        <div className="lg:sticky lg:top-3 lg:self-start">
+          <PageTitle lead="Tu ajouteras les participants juste après.">Organiser un Secret Santa</PageTitle>
           <ElfWorkshop className="mt-10 hidden w-full max-w-[420px] lg:block" />
         </div>
-        <Suspense fallback={<p className="text-or-pale">Chargement…</p>}><OrganizerForm /></Suspense>
+        <Suspense fallback={<p className="text-encre-douce">Chargement…</p>}><OrganizerForm /></Suspense>
       </main>
     </Frame>
   );

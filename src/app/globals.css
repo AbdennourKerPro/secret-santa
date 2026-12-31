@@ -4,37 +4,36 @@
 @custom-variant short (@media (max-height: 30rem));
 
 :root {
+  /* A snowy morning: an icy sky that fades into white, night-blue ink, and one Christmas red. */
   --rouge-noel: #c41e3a;
-  --rouge-profond: #8e1328;
-  --blanc-neige: #ffffff;
-  --creme: #fbf6ef;
+  --rouge-profond: #9c1129;
+  --fond: #f5f8fb;
+  --ciel: #dce9f3;
   --or: #d4a64a;
-  --or-pale: #f3e3c3;
-  --encre: #2a1a1f;
-  --encre-douce: #6b5a5e;
+  --ambre: #8f620f;
+  --encre: #1f2433;
+  --encre-douce: #586277;
 }
 
 @theme inline {
   --color-rouge: var(--rouge-noel);
   --color-rouge-profond: var(--rouge-profond);
-  --color-neige: var(--blanc-neige);
-  --color-creme: var(--creme);
+  --color-fond: var(--fond);
+  --color-ciel: var(--ciel);
   --color-or: var(--or);
-  --color-or-pale: var(--or-pale);
+  --color-ambre: var(--ambre);
   --color-encre: var(--encre);
   --color-encre-douce: var(--encre-douce);
   --font-sans: var(--font-inter);
   --font-serif: var(--font-fraunces);
-  --font-script: var(--font-christmas);
-  --font-display: var(--font-antonio);
-  --color-nuit: #1c0408;
 }
 
 html {
   color-scheme: light;
-  background: var(--color-nuit);
+  background: var(--fond);
   -webkit-text-size-adjust: 100%;
-  /* Room taken by the participant's bottom menu (ScreenFrame repeats these values). */
+  overscroll-behavior: none;
+  /* Room taken by the participant's bottom menu, when there is one (ScreenFrame repeats these values). */
   --nav-space: calc(4.25rem + env(safe-area-inset-bottom));
 }
 @media (min-width: 640px) {
@@ -42,20 +41,29 @@ html {
 }
 @media (max-height: 30rem) {
   html { --nav-space: calc(3rem + env(safe-area-inset-bottom)); }
-  html:has([data-screen]) [data-snow-toggle] { top: calc(env(safe-area-inset-top) + 0.25rem); right: calc(env(safe-area-inset-right) + 0.5rem); }
+  html:has([data-screen]) [data-snow-toggle] { top: calc(var(--vv-top, 0px) + env(safe-area-inset-top) + 0.25rem); right: calc(env(safe-area-inset-right) + 0.5rem); }
   /* Sideways, the keyboard leaves room for the field and a message or two: the header steps aside. */
-  html[data-keyboard] [data-chat-header], html[data-keyboard]:has([data-screen]) [data-snow-toggle] { display: none; }
+  html[data-keyboard] :is([data-chat-header], [data-page-header]), html[data-keyboard]:has([data-screen]) [data-snow-toggle] { display: none; }
   /* Safari's own bars can leave barely one line: give up the space around the field first. */
   html[data-keyboard] [data-composer] { padding-block: clamp(0px, calc((var(--vv-height, 100dvh) - 6rem) / 4), 0.375rem); }
+}
+html:has([data-bottom-nav]) [data-page] { padding-bottom: var(--nav-space); }
+/* The part of a page that scrolls fades at both ends, instead of being cut by the header and the menu. */
+[data-scroll] {
+  mask-image: linear-gradient(to bottom, transparent, #000 0.5rem, #000 calc(100% - 1rem), transparent);
+  scroll-padding-block: 1.5rem;
+}
+/* While typing, leave room under the field for the button that comes next. */
+@media (min-height: 30.01rem) {
+  html[data-keyboard] [data-scroll] { scroll-padding-bottom: 6rem; }
 }
 /* Set by useVisibleHeight while the phone's keyboard is open: the menu makes room for the message field. */
 html[data-keyboard] [data-screen] { padding-bottom: 0; }
 html[data-keyboard] [data-bottom-nav] { display: none; }
 
 body {
-  /* Same dark as the pages, so an overscroll never flashes a light edge. */
-  background: var(--color-nuit);
-  color: var(--or-pale);
+  background: var(--fond);
+  color: var(--encre-douce);
   overflow-x: clip;
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 16px;
@@ -64,12 +72,13 @@ body {
 @layer base {
   h1, h2, h3 {
     font-family: var(--font-fraunces), Georgia, serif;
-    font-weight: 600;
+    font-weight: 560;
+    letter-spacing: -0.01em;
   }
 }
 
 :focus-visible {
-  outline: 2px solid var(--or);
+  outline: 2px solid var(--rouge-noel);
   outline-offset: 2px;
 }
 
@@ -84,12 +93,65 @@ body {
   * { scroll-behavior: auto !important; }
 }
 
+/* ---------- Welcome ---------- */
+/* The globe comes down, settles, then gets one good shake. */
+.welcome-globe { transform-origin: 50% 92%; animation: globe-arrive 1.7s cubic-bezier(.2,.7,.2,1) both; --flurry-start: 0.8s; }
+@keyframes globe-arrive {
+  0% { opacity: 0; transform: translateY(-36px) scale(0.84); }
+  42% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+  54% { transform: rotate(-8deg); }
+  66% { transform: rotate(7deg); }
+  77% { transform: rotate(-4deg); }
+  88% { transform: rotate(2deg); }
+  100% { opacity: 1; transform: none; }
+}
+/* Tapping the globe shakes it again. */
+.globe-shake { transform-origin: 50% 92%; animation: globe-shake 0.9s ease-in-out both; --flurry-start: 0s; }
+@keyframes globe-shake {
+  0%, 100% { transform: rotate(0); }
+  18% { transform: rotate(-9deg); }
+  40% { transform: rotate(8deg); }
+  62% { transform: rotate(-5deg); }
+  82% { transform: rotate(2.5deg); }
+}
+.globe-flurry { opacity: 0; animation: globe-flurry 2.4s cubic-bezier(.15,.6,.3,1) both; }
+@keyframes globe-flurry {
+  0% { opacity: 0; transform: translate(0, 0); }
+  12% { opacity: 1; }
+  55% { opacity: 0.95; transform: translate(var(--dx), var(--dy)); }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 1.25), calc(var(--dy) * 0.35)); }
+}
+.welcome-letter { animation: letter-in 0.7s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes letter-in { from { opacity: 0; transform: translateY(0.4em); } to { opacity: 1; transform: none; } }
+.welcome-rise { animation: rise-in 0.6s ease-out both; }
+/* Already welcomed on this device: no ceremony, the page just arrives. */
+html[data-welcomed] .welcome-globe { animation: arrive 0.3s ease-out both; --flurry-start: -9s; }
+html[data-welcomed] .welcome-letter, html[data-welcomed] .welcome-rise { animation: arrive 0.3s ease-out both; animation-delay: 0s !important; }
+@keyframes arrive { from { opacity: 0; } to { opacity: 1; } }
+
+/* The site menu opens from its button. */
+.menu-in { transform-origin: 100% 0%; animation: menu-in 160ms ease-out both; }
+@keyframes menu-in { from { opacity: 0; transform: scale(0.96) translateY(-4px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-globe, .globe-shake, .welcome-letter, .welcome-rise, .menu-in { animation: none !important; }
+  .globe-flurry { display: none; }
+}
+
 /* ---------- Mascots and snow globe ---------- */
-.mascot g, .snow-globe g, .snow-globe circle, .snow-globe rect, .snow-globe path {
+/* Every moving part turns around a point of its own box, whichever drawing it is in. Without this, the
+   origin is a corner of the whole drawing and limbs fly off the body. Only the moving parts: on a plain
+   group it would also shift the scale and rotation written in its transform attribute. */
+svg :is(.santa-wave, .mascot-breathe, .mascot-blink, .deer-bob, .elf-hop, .bell-ring, .star-glow, .globe-halo,
+  .gallop, .elf-work-a, .elf-work-b, .bow-pop, .sparkle, .list-sway) {
   transform-box: fill-box;
 }
-.santa-wave { transform-origin: 0% 100%; animation: santa-wave 1.6s ease-in-out infinite; }
-@keyframes santa-wave { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(18deg); } }
+/* Three waves from the elbow, then a pause. */
+.santa-wave { transform-origin: 50% 100%; animation: santa-wave 3.6s ease-in-out infinite; }
+@keyframes santa-wave {
+  0%, 20%, 40%, 60%, 100% { transform: rotate(-2deg); }
+  10%, 30%, 50% { transform: rotate(26deg); }
+}
 
 .mascot-breathe { transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 0.985); } }
@@ -109,6 +171,10 @@ body {
 }
 .bell-ring { transform-origin: 50% 0%; animation: bell 1.8s ease-in-out infinite; }
 @keyframes bell { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(20deg); } 88% { transform: rotate(-16deg); } }
+
+/* The logo's arms turn around the shoulder, which is the origin of their own drawing: no transform-box here. */
+.elf-hug { transform-origin: 0 0; animation: elf-hug 5s ease-in-out infinite; }
+@keyframes elf-hug { 0%, 64%, 100% { transform: rotate(0deg); } 72%, 88% { transform: rotate(13deg); } 80% { transform: rotate(-5deg); } }
 
 .mascot-blink { transform-origin: 50% 50%; animation: blink 4.5s infinite; }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
@@ -142,7 +208,7 @@ body {
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .santa-wave, .mascot-breathe, .deer-bob, .nose-glow, .elf-hop, .bell-ring, .mascot-blink,
+  .santa-wave, .mascot-breathe, .deer-bob, .nose-glow, .elf-hop, .elf-hug, .bell-ring, .mascot-blink,
   .twinkle, .star-glow, .window-flicker, .globe-halo, .globe-flake, .flake-spin, .float-slow {
     animation: none !important;
   }

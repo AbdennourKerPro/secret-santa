@@ -2,8 +2,7 @@
 
 import type { EventAccess } from "@/lib/account/event-access";
 
-import { useActionState, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { useActionState } from "react";
 import { buttonClass, SubmitButton } from "@/components/Buttons";
 import { Notice } from "@/components/Field";
 import { panelClass } from "@/components/Frame";
@@ -12,20 +11,8 @@ import { deleteEvent, type ActionState } from "./actions";
 
 type Props = { access: EventAccess; path: string; drawn: boolean; past: boolean; others: number };
 
-export function DeleteEvent(props: Props) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="mt-10 border-t border-or-pale/15 pt-6">
-      {open ? <DeleteForm {...props} onClose={() => setOpen(false)} /> : (
-        <button type="button" onClick={() => setOpen(true)} className={buttonClass({ variant: "quiet", size: "sm" })}>
-          <Trash2 size={15} aria-hidden="true" />Supprimer l’événement
-        </button>
-      )}
-    </div>
-  );
-}
-
-function DeleteForm({ access, path, drawn, past, others, onClose }: Props & { onClose: () => void }) {
+/** Opened from the event's options. */
+export function DeleteForm({ access, path, drawn, past, others, onClose }: Props & { onClose: () => void }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(async (prev, form) => {
     const next = await deleteEvent(access, prev, form);
     if (next.ok) {
@@ -37,8 +24,8 @@ function DeleteForm({ access, path, drawn, past, others, onClose }: Props & { on
   return (
     <form action={action} className={`${panelClass} grid gap-5`} aria-labelledby="supprimer">
       <div className="grid gap-2">
-        <h2 id="supprimer" className="text-2xl leading-tight text-neige">Supprimer l’événement</h2>
-        <p className="text-or-pale/90">
+        <h2 id="supprimer" className="text-2xl leading-tight text-encre">Supprimer l’événement</h2>
+        <p className="text-encre-douce">
           {drawn ? "Le tirage, les listes, les messages et les photos de tout le monde seront effacés."
             : others > 0 ? "La liste des participants sera effacée et leurs invitations ne serviront plus."
             : "Ses informations seront effacées."} On ne pourra pas revenir en arrière.
@@ -61,8 +48,8 @@ function DeleteForm({ access, path, drawn, past, others, onClose }: Props & { on
 
 function Check({ name, checked, required, children }: { name: string; checked?: boolean; required?: boolean; children: React.ReactNode }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-or-pale">
-      <input type="checkbox" name={name} defaultChecked={checked} required={required} className="h-6 w-6 shrink-0 accent-[#d4a64a]" />
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-encre-douce">
+      <input type="checkbox" name={name} defaultChecked={checked} required={required} className="h-6 w-6 shrink-0 accent-[var(--rouge-noel)]" />
       <span>{children}</span>
     </label>
   );

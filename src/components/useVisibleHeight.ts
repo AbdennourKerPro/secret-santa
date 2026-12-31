@@ -10,7 +10,7 @@ const onIPhone = () => "standalone" in navigator && Math.min(screen.width, scree
 
 /**
  * Phones open the keyboard over the page instead of shrinking it. While it is open, expose the part of the
- * screen that is really visible (--vv-top, --vv-height) and flag it, so the chat fits above the keyboard.
+ * screen that is really visible (--vv-top, --vv-height) and flag it, so the page fits above the keyboard.
  *
  * iPhones cannot be trusted on that measure:
  * - they may report the closing late, or not at all when the app comes back from the background: measure again then;
@@ -25,7 +25,9 @@ export function useVisibleHeight() {
     if (!vv) return;
     const root = document.documentElement;
     let timers: number[] = [];
+    let shown = 0;
     const clear = () => {
+      shown = 0;
       root.removeAttribute("data-keyboard");
       root.style.removeProperty("--vv-top");
       root.style.removeProperty("--vv-height");
@@ -34,6 +36,14 @@ export function useVisibleHeight() {
       root.setAttribute("data-keyboard", "");
       root.style.setProperty("--vv-top", `${top}px`);
       root.style.setProperty("--vv-height", `${height}px`);
+      // The page has just shrunk: bring the field being typed in back into its scrolling part. Only when the height
+      // changes, so scrolling by hand afterwards is left alone.
+      if (Math.abs(height - shown) < 2) return;
+      shown = height;
+      requestAnimationFrame(() => {
+        const field = document.activeElement;
+        if (field?.closest("[data-scroll]")) field.scrollIntoView({ block: "nearest" });
+      });
     };
     const update = () => {
       if (Math.abs(vv.scale - 1) > 0.01) return clear(); // zoomed in by hand

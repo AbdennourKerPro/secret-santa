@@ -38,15 +38,15 @@ export function LinkConfirmation({ purpose }: { purpose: Purpose }) {
   const link = confirmation?.secret === secret && confirmation.purpose === purpose ? confirmation : undefined;
 
   return <>
-    {malformed && <p role="alert" className="text-or-pale/90">Le lien est incomplet ou mal copié. Ouvre le lien depuis ton e-mail.</p>}
-    {!malformed && !link && <p role="status" className="text-or-pale/90">Vérification du lien…</p>}
-    {link && !link.email && !link.unavailable && <p role="alert" className="text-or-pale/90">Ce lien a expiré ou a déjà été utilisé.</p>}
-    {link?.unavailable && <p role="alert" className="text-or-pale/90">Impossible de vérifier le lien. Recharge cette page pour réessayer.</p>}
+    {malformed && <p role="alert" className="text-encre-douce">Le lien est incomplet ou mal copié. Ouvre le lien depuis ton e-mail.</p>}
+    {!malformed && !link && <p role="status" className="text-encre-douce">Vérification du lien…</p>}
+    {link && !link.email && !link.unavailable && <p role="alert" className="text-encre-douce">Ce lien a expiré ou a déjà été utilisé.</p>}
+    {link?.unavailable && <p role="alert" className="text-encre-douce">Impossible de vérifier le lien. Recharge cette page pour réessayer.</p>}
     {link?.email && <ConfirmForm key={link.secret} email={link.email} purpose={purpose} secret={link.secret} />}
     {(malformed || (link && !link.email)) && <nav aria-label="Accès au compte" className="mt-6 grid gap-3">
       <ButtonLink href={purpose === "reset" ? "/compte/mot-de-passe-oublie" : "/compte/inscription"}>Demander un nouveau lien</ButtonLink>
       <ButtonLink href="/connexion" variant="secondary">Me connecter</ButtonLink>
     </nav>}
-    <noscript><p className="mt-4 text-or-pale">Active JavaScript dans ton navigateur pour vérifier ce lien.</p></noscript>
+    <noscript><p className="mt-4 text-encre-douce">Active JavaScript dans ton navigateur pour vérifier ce lien.</p></noscript>
   </>;
 }

@@ -11,7 +11,7 @@ export const metadata = { title: "Retrouver mon accès organisateur", robots: { 
 type Params = Promise<{ id: string; proof: string }>;
 
 export default function RecoveryPage({ params }: { params: Params }) {
-  return <Frame><Suspense fallback={<p className="px-8 text-or-pale/70">Vérification du lien…</p>}><Recovery params={params} /></Suspense></Frame>;
+  return <Frame><Suspense fallback={<p className="px-8 text-encre-douce">Vérification du lien…</p>}><Recovery params={params} /></Suspense></Frame>;
 }
 
 async function Recovery({ params }: { params: Params }) {
@@ -25,14 +25,14 @@ async function Recovery({ params }: { params: Params }) {
       <PageTitle>{valid ? event.name : "Lien expiré ou déjà utilisé"}</PageTitle>
       {valid ? (
         <div className="mt-8 grid gap-6">
-          <p className="text-or-pale/80">Confirme pour ouvrir ton tableau de bord avec un nouvel accès privé. Ton ancien lien organisateur sera remplacé. Le tirage et les accès des participants restent inchangés.</p>
+          <p className="text-encre-douce">Confirme pour ouvrir ton tableau de bord avec un nouvel accès privé. Ton ancien lien organisateur sera remplacé. Le tirage et les accès des participants restent inchangés.</p>
           <form action={confirmRecovery.bind(null, id, proof)}>
             <button type="submit" className={buttonClass()}>Ouvrir mon tableau de bord</button>
           </form>
         </div>
       ) : (
         <div className="mt-8 grid justify-items-start gap-6">
-          <p className="text-or-pale/80">Demande un nouvel e-mail pour retrouver ton accès organisateur.</p>
+          <p className="text-encre-douce">Demande un nouvel e-mail pour retrouver ton accès organisateur.</p>
           <ButtonLink href="/mes-secret-santa">Recevoir un nouveau lien</ButtonLink>
         </div>
       )}

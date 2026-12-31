@@ -26,7 +26,7 @@ function Password({ name = "password", label = "Mot de passe", existing = false,
           autoCapitalize="none" spellCheck={false}
           required minLength={existing ? undefined : 12} maxLength={1024} className={`${inputClass} pr-14`} />
         <button type="button" onClick={() => setShown(!shown)} aria-pressed={shown} aria-label={shown ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-          className="absolute inset-y-1 right-1 flex w-11 items-center justify-center rounded-xl text-or-pale/80 transition-colors hover:bg-white/10 hover:text-neige">
+          className="absolute inset-y-1 right-1 flex w-11 items-center justify-center rounded-xl text-encre-douce transition-colors hover:bg-encre/[0.06] hover:text-encre">
           <Icon size={20} strokeWidth={1.6} aria-hidden="true" />
         </button>
       </div>
@@ -75,11 +75,11 @@ function RequestRound({ action, onRestart }: { action: Action; onRestart: () => 
   const [state, submit, pending] = useActionState<FormState, FormData>(action, {});
   if (state.notice) {
     return (
-      <div role="status" className="grid gap-3 rounded-3xl bg-white/[0.06] p-6">
-        <MailCheck size={30} strokeWidth={1.5} className="text-or" aria-hidden="true" />
-        <h2 className="text-xl text-neige">Regarde tes e-mails</h2>
-        <p className="text-or-pale/90">{state.notice}</p>
-        <p className="text-or-pale/90">Rien reçu après quelques minutes ? Vérifie les indésirables et l’adresse saisie.</p>
+      <div role="status" className="grid gap-3 rounded-3xl bg-encre/[0.04] p-6">
+        <MailCheck size={30} strokeWidth={1.5} className="text-ambre" aria-hidden="true" />
+        <h2 className="text-xl text-encre">Regarde tes e-mails</h2>
+        <p className="text-encre-douce">{state.notice}</p>
+        <p className="text-encre-douce">Rien reçu après quelques minutes ? Vérifie les indésirables et l’adresse saisie.</p>
         <button type="button" onClick={onRestart} className={buttonClass({ variant: "secondary", className: "mt-2" })}>Utiliser une autre adresse</button>
       </div>
     );

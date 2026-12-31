@@ -1,6 +1,5 @@
-import { ChevronDown } from "lucide-react";
 import { Suspense } from "react";
-import { ButtonLink, buttonClass } from "@/components/Buttons";
+import { ButtonLink } from "@/components/Buttons";
 import { Notice } from "@/components/Field";
 import { Frame, PageTitle } from "@/components/Frame";
 import { accountsEnabled } from "@/lib/account/config";
@@ -18,11 +17,11 @@ type Search = Promise<{ supprime?: string | string[] }>;
 export default function MySantas({ searchParams }: { searchParams: Search }) {
   return (
     <Frame>
-      <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pb-16 pt-6">
+      <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pb-8 pt-3">
         <PageTitle>Mes Secret Santa</PageTitle>
-        <div className="mt-8">
+        <div className="mt-5">
           <Suspense fallback={null}><Deleted searchParams={searchParams} /></Suspense>
-          <Suspense fallback={<p className="text-or-pale/80">Chargement…</p>}><Events /></Suspense>
+          <Suspense fallback={<p className="text-encre-douce">Chargement…</p>}><Events /></Suspense>
         </div>
       </main>
     </Frame>
@@ -44,13 +43,7 @@ async function Events() {
     {links}
   </>;
   return <>
-    <AccountEvents owner={owner}><NotificationPanel ownerId={owner.id} publicKey={(await pushKeys()).publicKey} /></AccountEvents>
-    <details className="group mt-6">
-      <summary className={buttonClass({ variant: "quiet", size: "sm", className: "cursor-pointer list-none [&::-webkit-details-marker]:hidden" })}>
-        Retrouver un événement créé sans compte
-        <ChevronDown size={17} className="transition-transform group-open:rotate-180" aria-hidden="true" />
-      </summary>
-      <div className="mt-6">{links}</div>
-    </details>
+    <NotificationPanel compact ownerId={owner.id} publicKey={(await pushKeys()).publicKey} />
+    <AccountEvents owner={owner} />
   </>;
 }

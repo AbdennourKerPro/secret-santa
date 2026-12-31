@@ -8,8 +8,8 @@ import { Reveal } from "./Reveal";
 
 export function GiftPage({ credential }: { credential: Promise<EventAccess> }) {
   return (
-    <Frame glow="center">
-      <Suspense fallback={<p className="p-8 text-center text-or-pale/80">Chargement…</p>}>
+    <Frame>
+      <Suspense fallback={<p className="p-8 text-center text-encre-douce">Chargement…</p>}>
         <Gift credential={credential} />
       </Suspense>
     </Frame>
@@ -21,20 +21,22 @@ async function Gift({ credential }: { credential: Promise<EventAccess> }) {
   const { s, p, receiver } = await loadParticipant(access);
 
   return (
-    <main className="mx-auto flex w-full max-w-[680px] flex-1 flex-col items-center px-5 pb-[calc(var(--nav-space)+1.25rem)] pt-4 text-center">
-      <h1 className="text-balance break-words text-2xl leading-tight text-neige sm:text-3xl">{s.name}</h1>
-      <p className="mt-2 text-or-pale/85">Bonjour {p.name} !</p>
+    <main className="mx-auto flex w-full max-w-[680px] flex-1 flex-col items-center justify-evenly gap-3 px-5 pb-4 pt-1 text-center">
+      <div>
+        <h1 className="text-balance break-words text-2xl leading-tight text-encre sm:text-3xl">{s.name}</h1>
+        {!p.openedAt && <p className="mt-1 text-encre-douce">Bonjour {p.name} !</p>}
+      </div>
 
       {receiver ? <Reveal access={access} base={giftAccessPath(access)} initialReceiver={p.openedAt ? receiver.name : null} gone={receiver.gone} />
-        : <p className="my-12 text-or-pale">Le tirage est en préparation. Reviens bientôt !</p>}
+        : <p className="text-encre-douce">Le tirage est en préparation. Reviens bientôt !</p>}
 
-      <section aria-label="L'événement" className="mt-4 w-full max-w-md border-t border-or-pale/15 pt-6">
-        <ul className="grid gap-2 text-or-pale/90">
-          <li className="inline-flex items-center justify-center gap-2"><CalendarDays size={18} strokeWidth={1.5} aria-hidden="true" />{formatDate(s.exchangeDate)}</li>
-          <li className="inline-flex items-center justify-center gap-2"><Wallet size={18} strokeWidth={1.5} aria-hidden="true" />Budget {s.budget} {s.currency}</li>
-          {s.organizerName && <li className="inline-flex items-center justify-center gap-2 text-or-pale/90"><UserRound size={18} strokeWidth={1.5} aria-hidden="true" />Organisé par {s.organizerName}</li>}
+      <section aria-label="L'événement" className="w-full max-w-md border-t border-encre/10 pt-4">
+        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-sm text-encre-douce">
+          <li className="inline-flex items-center justify-center gap-2"><CalendarDays size={16} strokeWidth={1.5} aria-hidden="true" />{formatDate(s.exchangeDate)}</li>
+          <li className="inline-flex items-center justify-center gap-2"><Wallet size={16} strokeWidth={1.5} aria-hidden="true" />Budget {s.budget} {s.currency}</li>
+          {s.organizerName && <li className="inline-flex items-center justify-center gap-2 text-encre-douce"><UserRound size={16} strokeWidth={1.5} aria-hidden="true" />Organisé par {s.organizerName}</li>}
         </ul>
-        {s.message && <blockquote className="mt-5 text-balance font-serif text-lg italic text-neige/90">{`«\u00a0${s.message}\u00a0»`}</blockquote>}
+        {s.message && <blockquote className="mt-3 text-balance font-serif text-lg italic text-encre">{`«\u00a0${s.message}\u00a0»`}</blockquote>}
       </section>
     </main>
   );
