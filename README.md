@@ -20,6 +20,8 @@ Pour que personne n’utilise le site pour envoyer des e-mails en masse, chaque 
 
 « Supprimer mon compte », en bas de « Mes Secret Santa », demande le mot de passe et efface tout immédiatement. Un événement sans tirage disparaît avec son organisateur. Après le tirage, il reste pour les autres : la personne partie devient « Compte supprimé », avec une adresse vide, sans liste, message, photo ni réaction. Un événement que tout le monde a quitté est effacé. Une personne sans compte doit passer par l’adresse de contact.
 
+« Supprimer l’événement », en bas de la page d’organisation, efface un seul événement pour tout le monde. Après le tirage, une case de confirmation est obligatoire. Si l’échange n’a pas eu lieu, l’organisateur choisit de prévenir ou non les participants, par notification ou à défaut par mail.
+
 ## Appli et notifications
 
 Le site s’installe sur l’écran d’accueil. Une fois connecté, on active les notifications depuis « Mes Secret Santa ». Sur iPhone (iOS 16.4 ou plus), il faut d’abord installer l’appli depuis Safari.

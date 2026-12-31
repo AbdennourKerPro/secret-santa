@@ -34,6 +34,7 @@ export default function PrivacyPage() {
           <Section title="Combien de temps">
             <p>Tes données restent tant que ton compte existe. Tu peux le supprimer toi-même à tout moment, depuis « Mes Secret Santa ».</p>
             <p>Ton adresse, tes listes, tes messages et tes photos sont alors effacés tout de suite. Les sauvegardes de la base disparaissent en quelques heures. Si un tirage est déjà fait, ta place y devient « Compte supprimé », pour que les autres gardent le leur.</p>
+            <p>L’organisateur peut aussi supprimer un événement entier. Le tirage, les listes, les messages et les photos de tous les participants disparaissent avec lui.</p>
             <ButtonLink href="/compte/supprimer" variant="secondary" className="mt-2 w-full sm:w-auto sm:justify-self-start">Supprimer mon compte</ButtonLink>
           </Section>
 

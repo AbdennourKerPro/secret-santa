@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { assignment, db, participant, santa } from "@/db";
 import { drawCycle } from "@/lib/draw";
-import { appUrl, MailError, participantMail, reminderMail, sendMail, sendMails } from "@/lib/mail";
+import { appUrl, cancelledMail, MailError, participantMail, reminderMail, sendMail, sendMails } from "@/lib/mail";
 import { inTransaction } from "@/db/transaction";
 import { accountsEnabled, giftPath } from "@/lib/account/config";
 import { organizerAccess, organizerAccessPath, type EventAccess } from "@/lib/account/event-access";
@@ -193,4 +193,41 @@ export async function sendReminder(access: EventAccess, participantId: string, _
   await db().update(participant).set({ emailSentAt: new Date() }).where(eq(participant.id, p.id));
   revalidatePath(organizerAccessPath(access));
   return { status: "sent", message: p.emailSentAt ? "Rappel envoyé" : "E-mail envoyé" };
+}
+
+/**
+ * Erases the event for everyone: draw, lists, messages and pictures. The others are told only if the organizer wants it,
+ * by notification or else by mail.
+ */
+export async function deleteEvent(access: EventAccess, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const s = await organizerAccess(access);
+  const removed = await inTransaction(async (tx) => {
+    // The same lock as the draw: a draw launched on another screen is seen here.
+    const [event] = await tx.select().from(santa).where(eq(santa.id, s.id)).for("update");
+    if (!event) return { people: [] };
+    if (event.drawnAt && formData.get("understood") !== "on") {
+      return { error: "Le tirage est fait. Coche la case pour confirmer que tu effaces l’événement de tout le monde." };
+    }
+    const people = await tx.select().from(participant).where(eq(participant.santaId, s.id));
+    await tx.delete(santa).where(eq(santa.id, s.id));
+    return { people };
+  }).catch((e) => {
+    console.error("Suppression d’événement impossible", e);
+    return { error: "La suppression n’a pas marché et rien n’a été effacé. Réessaie dans un instant." };
+  });
+  if (!("people" in removed) || !removed.people) return { error: removed.error };
+
+  if (formData.get("notify") === "on") {
+    const organizer = s.organizerEmail.trim().toLowerCase();
+    const others = removed.people.filter((p) => !isGone(p) && p.email.trim().toLowerCase() !== organizer);
+    after(async () => {
+      const reached = await Promise.all(others.map((p) => notifyAccount(p.accountId, {
+        title: "Secret Santa annulé", body: s.name, url: "/mes-secret-santa", tag: giftPath(s.id),
+      })));
+      const errors = await sendMails(others.filter((_, i) => !reached[i])
+        .map((p) => ({ to: p.email, ...cancelledMail({ santaName: s.name, participantName: p.name, organizerName: s.organizerName }) })));
+      for (const e of errors) if (e) console.error("Mail d’annulation non envoyé", e.message);
+    });
+  }
+  return { ok: "Événement supprimé." };
 }

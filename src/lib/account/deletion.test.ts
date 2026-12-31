@@ -6,11 +6,13 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vite
 import * as schema from "@/db/schema";
 import { sendMessage } from "@/app/cadeau/[token]/actions";
 import { removeAccount } from "@/app/compte/actions";
-import { resendUnsent, sendReminder } from "@/app/orga/[token]/actions";
+import { deleteEvent, resendUnsent, sendReminder } from "@/app/orga/[token]/actions";
 import { sendMail, sendMails } from "@/lib/mail";
+import { notifyAccount } from "@/lib/push";
 import { receiverOf } from "@/lib/queries";
 import { hashToken, newToken } from "@/lib/tokens";
 import { deleteAccount, deletionPreview } from "./deletion";
+import { after } from "next/server";
 import { hashPassword } from "./password";
 import { currentAccount } from "./session";
 
@@ -20,6 +22,7 @@ vi.mock("@/db/transaction", () => ({ inTransaction: (work: Parameters<typeof fix
 vi.mock("@/lib/mail", async (original) => ({ ...await original<typeof import("@/lib/mail")>(), sendMail: vi.fn(), sendMails: vi.fn(async () => []) }));
 vi.mock("./session", () => ({ currentAccount: vi.fn(), clearSession: vi.fn(), sessionSecret: vi.fn(), setSession: vi.fn() }));
 vi.mock("next/server", () => ({ after: vi.fn() }));
+vi.mock("@/lib/push", async (original) => ({ ...await original<typeof import("@/lib/push")>(), notifyAccount: vi.fn(async () => false) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), io: async () => {} }));
 
 const { account, accountInvitation, accountLink, accountSession, assignment, message, participant, pushSubscription, santa, wishlist } = schema;
@@ -159,3 +162,48 @@ it("demande le bon mot de passe, avec un nombre d’essais limité", async () =>
   for (let i = 0; i < 12; i++) await removeAccount({}, form("mauvais"));
   expect(await removeAccount({}, form(PASSWORD))).toMatchObject({ error: expect.stringContaining("Trop d’essais") });
 }, 30_000);
+
+it("supprime un seul événement, après confirmation si le tirage est fait", async () => {
+  const [ana, bob, cleo] = await Promise.all(["ana", "bob", "cleo"].map(person));
+  const target = await event(ana, [ana, bob, cleo], { name: "À effacer" });
+  const other = await event(ana, [ana, bob, cleo], { name: "À garder" });
+  const access = { kind: "account", id: target.s.id } as const;
+  const form = (...boxes: string[]) => { const data = new FormData(); for (const box of boxes) data.set(box, "on"); return data; };
+  const exists = async (id: string) => (await sql.select().from(santa).where(eq(santa.id, id))).length === 1;
+
+  // Only the organizer can, and never by accident once the draw is done.
+  vi.mocked(currentAccount).mockResolvedValue(bob);
+  await expect(deleteEvent(access, {}, form("understood"))).rejects.toThrow();
+  vi.mocked(currentAccount).mockResolvedValue(ana);
+  expect(await deleteEvent(access, {}, form("notify"))).toMatchObject({ error: expect.stringContaining("Coche la case") });
+  expect(await exists(target.s.id)).toBe(true);
+  expect(after).not.toHaveBeenCalled();
+
+  expect(await deleteEvent(access, {}, form("understood", "notify"))).toMatchObject({ ok: expect.any(String) });
+  expect(await exists(target.s.id)).toBe(false);
+  const gone = target.players.map((p) => p.id);
+  for (const rows of [await sql.select({ id: participant.id }).from(participant), await sql.select({ id: wishlist.participantId }).from(wishlist),
+    await sql.select({ id: message.giverId }).from(message), await sql.select({ id: assignment.giverId }).from(assignment)]) {
+    expect(rows.some((row) => gone.includes(row.id))).toBe(false);
+  }
+  expect(await exists(other.s.id)).toBe(true);
+  expect(await sql.select().from(assignment).where(eq(assignment.santaId, other.s.id))).toHaveLength(3);
+  expect(await sql.select().from(account).where(eq(account.id, ana.id))).toHaveLength(1);
+
+  // Bob's phone got the notification, so only Cléo gets the mail. The organizer gets nothing.
+  vi.mocked(notifyAccount).mockImplementation(async (id) => id === bob.id);
+  await (vi.mocked(after).mock.calls[0][0] as () => Promise<void>)();
+  expect(vi.mocked(notifyAccount).mock.calls.map(([id]) => id).sort()).toEqual([bob.id, cleo.id].sort());
+  const mails = vi.mocked(sendMails).mock.calls[0][0];
+  expect(mails.map((mail) => mail.to)).toEqual([cleo.email]);
+  expect(mails[0].subject).toBe("Le Secret Santa « À effacer » est annulé");
+});
+
+it("supprime sans prévenir personne si l’organisateur le choisit", async () => {
+  const [ana, bob, cleo] = await Promise.all(["ana", "bob", "cleo"].map(person));
+  const { s } = await event(ana, [ana, bob, cleo], { drawn: false });
+  vi.mocked(currentAccount).mockResolvedValue(ana);
+  expect(await deleteEvent({ kind: "account", id: s.id }, {}, new FormData())).toMatchObject({ ok: expect.any(String) });
+  expect(await rosterOf(s.id)).toHaveLength(0);
+  expect(after).not.toHaveBeenCalled();
+});

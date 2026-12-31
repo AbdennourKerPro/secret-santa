@@ -28,7 +28,7 @@ async function Consequences() {
     giving.length > 0 && { title: "Quelqu’un attend un cadeau de toi", names: giving,
       text: "L’échange n’a pas encore eu lieu. Offre quand même ton cadeau, ou préviens les autres avant de partir." },
     orphaned.length > 0 && { title: orphaned.length > 1 ? "Ces événements continueront sans toi" : "Cet événement continuera sans toi", names: orphaned,
-      text: "Le tirage est fait, donc les participants le gardent. Plus personne ne pourra modifier les infos ni envoyer de rappel." },
+      text: "Le tirage est fait, donc les participants le gardent. Plus personne ne pourra modifier les infos ni envoyer de rappel. Pour tout effacer, supprime d’abord l’événement depuis sa page « Organiser »." },
   ].filter((effect) => effect !== false);
 
   return (
