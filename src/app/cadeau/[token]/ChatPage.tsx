@@ -29,7 +29,7 @@ export function ChatPage({ kicker, title, listLabel, messages, list }: {
     <main className="mx-auto flex min-h-0 w-full max-w-[720px] flex-1 flex-col">
       <header data-chat-header className="shrink-0 px-4 pt-3 sm:pt-4 short:flex short:items-center short:gap-4 short:pr-14 short:pt-1">
         {/* The right padding leaves room for the snow switch. */}
-        <div className="flex items-center gap-3 pr-14 short:min-w-0 short:flex-1 short:pr-0">
+        <div className="flex items-center gap-5 pr-14 short:min-w-0 short:flex-1 short:pr-0">
           <HomeLink />
           <div className="min-w-0">
             <p className="text-sm text-encre-douce short:hidden">{kicker}</p>

@@ -167,6 +167,54 @@ export function Elf({ pose = "hold" }: { pose?: "hold" | "work" } = {}) {
   );
 }
 
+/** One open arm, drawn from the shoulder (0,0), which is also where it turns. */
+const openArm = (
+  <g transform="translate(-7.5 13)">
+    <g className="elf-hug">
+      <path d="M0 0 Q-9 1 -16 -7.4" stroke="#1f6b45" strokeWidth={6} strokeLinecap="butt" fill="none" />
+      <path d="M-18.6 -10.6 L-22.4 -11.4 M-18.8 -11 L-21.2 -14.8 M-18.4 -11 L-17.6 -15.4" stroke={SKIN} strokeWidth={2.5} strokeLinecap="round" />
+      <circle cx={-18.4} cy={-10.4} r={3.3} fill={SKIN} />
+      <path d="M-18.6 -5.4 L-13.8 -9.4" stroke="#c41e3a" strokeWidth={2.6} strokeLinecap="round" />
+    </g>
+  </g>
+);
+
+/**
+ * The site's logo: an elf leaning out of a round window, arms open. Drawn around the centre of a circle of radius 22,
+ * whose edge cuts the body at the bottom; the hat and the hands reach past it.
+ */
+export function WindowElf({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="-22 -22 44 44" className={className} aria-hidden="true" overflow="visible">
+      {openArm}
+      <g transform="scale(-1 1)">{openArm}</g>
+      {/* tunic and collar */}
+      <path d="M-7 8 Q-13.5 9.5 -14.5 16.55 A22 22 0 0 0 14.5 16.55 Q13.5 9.5 7 8 Z" fill="#1f6b45" />
+      <path d="M-8.5 9.5 L-6 14.5 L-3 11.5 L0 15.5 L3 11.5 L6 14.5 L8.5 9.5 Z" fill="#c41e3a" stroke="#c41e3a" strokeLinejoin="round" />
+      <circle cx={0} cy={18.6} r={1.3} fill="#d4a64a" />
+      {/* ears */}
+      <path d="M-10 -3 Q-17 -8.5 -19 -7.6 Q-17.5 0.5 -9.5 3.5 Z M10 -3 Q17 -8.5 19 -7.6 Q17.5 0.5 9.5 3.5 Z" fill={SKIN} />
+      <path d="M-11 -1.6 Q-14.5 -4.6 -16.4 -5.2 Q-15 -0.8 -11 1.4 Z M11 -1.6 Q14.5 -4.6 16.4 -5.2 Q15 -0.8 11 1.4 Z" fill={CHEEK} opacity={0.45} />
+      {/* face */}
+      <ellipse cx={0} cy={0.5} rx={12} ry={11} fill={SKIN} />
+      <g className="mascot-blink">
+        <ellipse cx={-4.8} cy={0} rx={2} ry={2.6} fill={INK} />
+        <ellipse cx={4.8} cy={0} rx={2} ry={2.6} fill={INK} />
+        <circle cx={-4.1} cy={-1} r={0.8} fill="#fff" />
+        <circle cx={5.5} cy={-1} r={0.8} fill="#fff" />
+      </g>
+      <circle cx={-8} cy={3.8} r={2.1} fill={CHEEK} opacity={0.6} />
+      <circle cx={8} cy={3.8} r={2.1} fill={CHEEK} opacity={0.6} />
+      <path d="M-3.2 4.4 Q0 5.4 3.2 4.4 Q2.6 8.6 0 8.6 Q-2.6 8.6 -3.2 4.4 Z" fill="#9c1129" stroke="#9c1129" strokeWidth={0.6} strokeLinejoin="round" />
+      {/* hat */}
+      <path d="M-12 -5 C-11 -20 -3 -31 13 -30.5 C9 -25 11 -15 12 -5 Z" fill="#1f6b45" />
+      <path d="M13 -30.5 C9 -25 11 -15 12 -5 L7 -5 C7 -16 6 -25 13 -30.5 Z" fill="#17553a" />
+      <rect x={-13.5} y={-8.6} width={27} height={5.6} rx={2.8} fill="#c41e3a" />
+      <circle cx={13.6} cy={-30} r={2.8} fill="#d4a64a" />
+    </svg>
+  );
+}
+
 const views = {
   santa: { el: Santa, box: "-40 -104 88 108" },
   reindeer: { el: Reindeer, box: "-38 -86 92 90" },

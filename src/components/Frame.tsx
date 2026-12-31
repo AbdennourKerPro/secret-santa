@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Gift } from "lucide-react";
 import { KeyboardFit } from "./KeyboardFit";
+import { WindowElf } from "./mascots/Mascots";
 import { SleighSky } from "./scenes/SleighSky";
 
 // The sky: icy at the top, white by the time the content starts. Fixed lengths, so a long page does not stretch it.
@@ -12,9 +12,12 @@ export function HomeLink() {
     <Link
       href="/"
       aria-label="Accueil"
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-rouge shadow-[0_1px_2px_rgba(31,36,51,0.06),0_6px_16px_-8px_rgba(31,36,51,0.25)] transition-colors hover:bg-rouge/[0.06]"
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
     >
-      <Gift size={22} strokeWidth={1.5} aria-hidden="true" />
+      {/* Smaller sideways, where the header is too low for the hat. */}
+      <span className="h-11 w-11 rounded-full bg-white shadow-[0_1px_2px_rgba(31,36,51,0.06),0_6px_16px_-8px_rgba(31,36,51,0.25)] short:h-8 short:w-8">
+        <WindowElf className="block h-full w-full" />
+      </span>
     </Link>
   );
 }
@@ -30,7 +33,7 @@ export function Frame({ children, home = true }: { children: React.ReactNode; ho
       <div className={`${CARD} min-h-0 overflow-clip pt-[env(safe-area-inset-top)] ${SKY}`}>
         <SleighSky />
         {home && (
-          <header data-page-header className="relative z-10 flex h-[4.75rem] shrink-0 items-center gap-3 px-4 sm:px-7 short:h-[3.25rem]">
+          <header data-page-header className="relative z-10 flex h-[4.75rem] shrink-0 items-center gap-5 px-4 sm:px-7 short:h-[3.25rem]">
             <HomeLink />
             <span className="font-serif text-[1.375rem] font-medium italic text-rouge" aria-hidden="true">Secret Santa</span>
           </header>
