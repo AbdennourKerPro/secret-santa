@@ -2,7 +2,7 @@
 
 import { Bell, BellRing, Download, Share } from "lucide-react";
 import { useEffect, useState } from "react";
-import { buttonClass } from "@/components/Buttons";
+import { buttonClass, ButtonLink } from "@/components/Buttons";
 import { Notice } from "@/components/Field";
 import { panelClass } from "@/components/Frame";
 import { disableNotifications, enableNotifications, testNotification } from "./notifications";
@@ -51,7 +51,11 @@ async function unsubscribe(): Promise<Status> {
   return "off";
 }
 
-export function NotificationPanel({ ownerId, publicKey }: { ownerId: string; publicKey: string }) {
+/**
+ * `compact` is the reminder shown above the events until this device is set up: one line, one button.
+ * Everything else (test, switching off, installing the app) lives in the account page.
+ */
+export function NotificationPanel({ ownerId, publicKey, compact = false }: { ownerId: string; publicKey: string; compact?: boolean }) {
   const [status, setStatus] = useState<Status>("hidden");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ kind: "ok" | "error"; text: string }>();
@@ -96,8 +100,25 @@ export function NotificationPanel({ ownerId, publicKey }: { ownerId: string; pub
   const on = status === "on";
   const Icon = on ? BellRing : Bell;
 
+  if (compact) {
+    if (status !== "off" && status !== "iphone") return null;
+    return (
+      <section aria-label="Notifications" className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl border border-or/30 bg-or/[0.08] py-3 pl-5 pr-3">
+        <Bell size={20} strokeWidth={1.6} className="shrink-0 text-or" aria-hidden="true" />
+        <p className="min-w-0 flex-1 basis-40 text-or-pale">{status === "off" ? "Reçois une notification à chaque message." : "Installe l’appli pour recevoir les notifications."}</p>
+        {status === "off" ? (
+          <button type="button" disabled={busy} className={buttonClass({ variant: "secondary", size: "sm" })}
+            onClick={() => run(() => subscribe(publicKey, ownerId), "L’activation n’a pas marché. Réessaie dans un instant.")}>
+            {busy ? "Un instant…" : "Activer"}
+          </button>
+        ) : <ButtonLink href="/mon-compte#notifications" variant="secondary" size="sm">Comment faire</ButtonLink>}
+        {notice && <div className="basis-full"><Notice kind={notice.kind}>{notice.text}</Notice></div>}
+      </section>
+    );
+  }
+
   return (
-    <section aria-labelledby="notifications-title" className={`${panelClass} mt-10`}>
+    <section id="notifications" aria-labelledby="notifications-title" className={`${panelClass} scroll-mt-6`}>
       <h2 id="notifications-title" className="flex items-center gap-3 text-xl text-neige">
         <Icon size={22} strokeWidth={1.5} className="shrink-0 text-or" aria-hidden="true" />
         {on ? "Notifications activées" : "Reçois une notification à chaque message"}

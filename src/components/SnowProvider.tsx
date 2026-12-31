@@ -1,6 +1,5 @@
 "use client";
 
-import { Snowflake } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { Snow } from "./Snow";
 
@@ -24,7 +23,8 @@ function read(): boolean {
   }
 }
 
-export function SnowLayer() {
+/** Whether the snow falls on this device, and the switch that the site menu shows. */
+export function useSnow() {
   const on = useSyncExternalStore(subscribe, read, () => true);
   const toggle = () => {
     try {
@@ -32,19 +32,10 @@ export function SnowLayer() {
     } catch {}
     listeners.forEach((l) => l());
   };
-  return (
-    <>
-      <Snow enabled={on} />
-      <button
-        type="button"
-        data-snow-toggle
-        onClick={toggle}
-        aria-pressed={on}
-        aria-label={on ? "Couper la neige" : "Activer la neige"}
-        className="absolute right-4 top-[calc(env(safe-area-inset-top)+1rem)] z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.06] text-or-pale transition-colors hover:bg-white/[0.13] sm:right-[3.25rem] sm:top-10"
-      >
-        <Snowflake size={22} strokeWidth={1.5} className={on ? "" : "opacity-40"} />
-      </button>
-    </>
-  );
+  return [on, toggle] as const;
+}
+
+export function SnowLayer() {
+  const [on] = useSnow();
+  return <Snow enabled={on} />;
 }

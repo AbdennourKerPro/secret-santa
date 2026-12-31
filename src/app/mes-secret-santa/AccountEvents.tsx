@@ -1,12 +1,11 @@
 import { and, eq, or, sql } from "drizzle-orm";
-import { CalendarDays, Plus } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { ButtonLink, buttonClass } from "@/components/Buttons";
 import { panelClass } from "@/components/Frame";
 import { db, participant, santa } from "@/db";
 import { giftPath, organizerPath } from "@/lib/account/config";
 import { formatDate } from "@/lib/mail";
 import { MIN_PARTICIPANTS } from "@/lib/validation";
-import { logout } from "../compte/actions";
 
 type Event = Awaited<ReturnType<typeof eventsOf>>[number];
 
@@ -36,27 +35,44 @@ function nextStep(event: Event, organizes: boolean) {
     : { status: `${event.people} participants. Tu peux lancer le tirage quand la liste est complète.`, href: organizerPath(event.id), label: "Préparer le tirage" };
 }
 
+const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
+/** The day of the exchange, read at a glance like a page of a calendar. */
+function Day({ date }: { date: string }) {
+  const [, month, day] = date.split("-").map(Number);
+  return (
+    <p className="flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-black/25 text-or-pale ring-1 ring-inset ring-or-pale/15">
+      <span className="sr-only">{formatDate(date)}</span>
+      <span aria-hidden="true" className="font-display text-[1.75rem] leading-none text-neige">{day}</span>
+      <span aria-hidden="true" className="mt-1 text-xs">{MONTHS[month - 1]}</span>
+    </p>
+  );
+}
+
 function UpcomingEvent({ event, organizes, main }: { event: Event; organizes: boolean; main: boolean }) {
   const step = nextStep(event, organizes);
   const organize = organizerPath(event.id);
   return (
     <li className={panelClass}>
-      <h2 className="break-words text-2xl leading-tight text-neige">{event.name}</h2>
-      <p className="mt-2 flex items-center gap-2 text-sm text-or-pale/80">
-        <CalendarDays size={17} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />{formatDate(event.date)}
-      </p>
-      <p className="mt-4 text-or-pale">{step.status}</p>
+      <div className="flex items-center gap-4">
+        <Day date={event.date} />
+        <div className="min-w-0">
+          <h2 className="break-words text-[1.375rem] leading-tight text-neige">{event.name}</h2>
+          {organizes && <p className="mt-1 text-sm text-or">Tu l’organises</p>}
+        </div>
+      </div>
+      <p className="mt-4 text-or-pale/90">{step.status}</p>
       {(step.href || organizes) && (
-        <div className="mt-5 grid gap-3 sm:flex">
-          {step.href && <ButtonLink href={step.href} variant={main ? "primary" : "secondary"}>{step.label}</ButtonLink>}
-          {organizes && step.href !== organize && <ButtonLink href={organize} variant="secondary">Organiser</ButtonLink>}
+        <div className="mt-5 flex flex-wrap gap-3">
+          {step.href && <ButtonLink href={step.href} variant={main ? "primary" : "secondary"} className="flex-1 whitespace-nowrap sm:flex-none">{step.label}</ButtonLink>}
+          {organizes && step.href !== organize && <ButtonLink href={organize} variant="quiet">Organiser</ButtonLink>}
         </div>
       )}
     </li>
   );
 }
 
-export async function AccountEvents({ owner, children }: { owner: { id: string; email: string }; children?: React.ReactNode }) {
+export async function AccountEvents({ owner }: { owner: { id: string; email: string } }) {
   const events = await eventsOf(owner.id);
   const upcoming = events.filter((event) => !event.past);
   // The one white button of the page: a gift still to open, otherwise the nearest event.
@@ -71,18 +87,19 @@ export async function AccountEvents({ owner, children }: { owner: { id: string; 
       </ul>
       <ButtonLink href="/nouveau" variant="secondary" className="mt-6 w-full sm:w-auto">{create}</ButtonLink>
     </> : (
-      <div className={panelClass}>
+      <div className={`${panelClass} text-center sm:text-left`}>
         <h2 className="text-2xl leading-tight text-neige">Aucun événement à venir</h2>
         <p className="mt-3 text-or-pale/90">Organise le tien en deux minutes. Si quelqu’un t’invite avec l’adresse {owner.email}, son événement apparaîtra ici.</p>
-        <ButtonLink href="/nouveau" className="mt-5 w-full sm:w-auto">{create}</ButtonLink>
+        <ButtonLink href="/nouveau" className="mt-6 w-full sm:w-auto">{create}</ButtonLink>
       </div>
     )}
 
-    {children}
-
     {past.length > 0 && (
-      <section aria-labelledby="passes" className="mt-12">
-        <h2 id="passes" className="text-xl text-neige">Événements passés</h2>
+      <details className="group mt-10">
+        <summary className={buttonClass({ variant: "quiet", size: "sm", className: "cursor-pointer list-none [&::-webkit-details-marker]:hidden" })}>
+          Événements passés ({past.length})
+          <ChevronDown size={17} className="transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
         <ul className="mt-3 divide-y divide-or-pale/15">
           {past.map((event) => (
             <li key={event.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4">
@@ -97,19 +114,7 @@ export async function AccountEvents({ owner, children }: { owner: { id: string; 
             </li>
           ))}
         </ul>
-      </section>
+      </details>
     )}
-
-    <section aria-labelledby="compte" className="mt-12 border-t border-or-pale/15 pt-6">
-      <h2 id="compte" className="text-xl text-neige">Mon compte</h2>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
-        <p className="min-w-0 break-all text-or-pale/85">{owner.email}</p>
-        <form action={logout}><button className={buttonClass({ variant: "quiet", size: "sm" })}>Se déconnecter</button></form>
-      </div>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <ButtonLink href="/confidentialite" variant="quiet" size="sm">Confidentialité</ButtonLink>
-        <ButtonLink href="/compte/supprimer" variant="quiet" size="sm">Supprimer mon compte</ButtonLink>
-      </div>
-    </section>
   </>;
 }

@@ -1,6 +1,5 @@
-import { ChevronDown } from "lucide-react";
 import { Suspense } from "react";
-import { ButtonLink, buttonClass } from "@/components/Buttons";
+import { ButtonLink } from "@/components/Buttons";
 import { Notice } from "@/components/Field";
 import { Frame, PageTitle } from "@/components/Frame";
 import { accountsEnabled } from "@/lib/account/config";
@@ -44,13 +43,7 @@ async function Events() {
     {links}
   </>;
   return <>
-    <AccountEvents owner={owner}><NotificationPanel ownerId={owner.id} publicKey={(await pushKeys()).publicKey} /></AccountEvents>
-    <details className="group mt-6">
-      <summary className={buttonClass({ variant: "quiet", size: "sm", className: "cursor-pointer list-none [&::-webkit-details-marker]:hidden" })}>
-        Retrouver un événement créé sans compte
-        <ChevronDown size={17} className="transition-transform group-open:rotate-180" aria-hidden="true" />
-      </summary>
-      <div className="mt-6">{links}</div>
-    </details>
+    <NotificationPanel compact ownerId={owner.id} publicKey={(await pushKeys()).publicKey} />
+    <AccountEvents owner={owner} />
   </>;
 }

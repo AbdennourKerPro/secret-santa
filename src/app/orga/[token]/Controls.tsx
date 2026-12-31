@@ -2,7 +2,7 @@
 
 import type { EventAccess } from "@/lib/account/event-access";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { BellRing, Check, CircleAlert, LoaderCircle, Plus } from "lucide-react";
 import { buttonClass, SubmitButton } from "@/components/Buttons";
 import { Field, inputClass, Notice } from "@/components/Field";
@@ -11,6 +11,16 @@ import { addParticipant, resendUnsent, runDraw, sendReminder, type ActionState, 
 export function AddParticipantForm({ access, main }: { access: EventAccess; main: boolean }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(addParticipant.bind(null, access), {});
   const e = state.errors ?? {};
+  // Needed to reach the draw, the form stays open. After that it waits behind its button.
+  const [open, setOpen] = useState(main);
+  if (!open && !main) return (
+    <div className="grid gap-3">
+      {state.ok && <Notice kind="ok">{state.ok}</Notice>}
+      <button type="button" onClick={() => setOpen(true)} className={buttonClass({ variant: "secondary", className: "w-full sm:w-auto sm:justify-self-start" })}>
+        <Plus size={19} aria-hidden="true" />Ajouter un participant
+      </button>
+    </div>
+  );
   return (
     <form action={action} className="grid gap-4" noValidate key={state.ok ?? "form"}>
       <div className="grid gap-4 sm:grid-cols-2">

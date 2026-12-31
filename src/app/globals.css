@@ -84,6 +84,51 @@ body {
   * { scroll-behavior: auto !important; }
 }
 
+/* ---------- Welcome ---------- */
+/* The globe comes down, settles, then gets one good shake. */
+.welcome-globe { transform-origin: 50% 92%; animation: globe-arrive 1.7s cubic-bezier(.2,.7,.2,1) both; --flurry-start: 0.8s; }
+@keyframes globe-arrive {
+  0% { opacity: 0; transform: translateY(-36px) scale(0.84); }
+  42% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+  54% { transform: rotate(-8deg); }
+  66% { transform: rotate(7deg); }
+  77% { transform: rotate(-4deg); }
+  88% { transform: rotate(2deg); }
+  100% { opacity: 1; transform: none; }
+}
+/* Tapping the globe shakes it again. */
+.globe-shake { transform-origin: 50% 92%; animation: globe-shake 0.9s ease-in-out both; --flurry-start: 0s; }
+@keyframes globe-shake {
+  0%, 100% { transform: rotate(0); }
+  18% { transform: rotate(-9deg); }
+  40% { transform: rotate(8deg); }
+  62% { transform: rotate(-5deg); }
+  82% { transform: rotate(2.5deg); }
+}
+.globe-flurry { opacity: 0; animation: globe-flurry 2.4s cubic-bezier(.15,.6,.3,1) both; }
+@keyframes globe-flurry {
+  0% { opacity: 0; transform: translate(0, 0); }
+  12% { opacity: 1; }
+  55% { opacity: 0.95; transform: translate(var(--dx), var(--dy)); }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 1.25), calc(var(--dy) * 0.35)); }
+}
+.welcome-letter { animation: letter-in 0.7s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes letter-in { from { opacity: 0; transform: translateY(0.4em); } to { opacity: 1; transform: none; } }
+.welcome-rise { animation: rise-in 0.6s ease-out both; }
+/* Already welcomed on this device: no ceremony, the page just arrives. */
+html[data-welcomed] .welcome-globe { animation: arrive 0.3s ease-out both; --flurry-start: -9s; }
+html[data-welcomed] .welcome-letter, html[data-welcomed] .welcome-rise { animation: arrive 0.3s ease-out both; animation-delay: 0s !important; }
+@keyframes arrive { from { opacity: 0; } to { opacity: 1; } }
+
+/* The site menu opens from its button. */
+.menu-in { transform-origin: 100% 0%; animation: menu-in 160ms ease-out both; }
+@keyframes menu-in { from { opacity: 0; transform: scale(0.96) translateY(-4px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-globe, .globe-shake, .welcome-letter, .welcome-rise, .menu-in { animation: none !important; }
+  .globe-flurry { display: none; }
+}
+
 /* ---------- Mascots and snow globe ---------- */
 .mascot g, .snow-globe g, .snow-globe circle, .snow-globe rect, .snow-globe path {
   transform-box: fill-box;

@@ -2,8 +2,7 @@
 
 import type { EventAccess } from "@/lib/account/event-access";
 
-import { useActionState, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { useActionState } from "react";
 import { buttonClass, SubmitButton } from "@/components/Buttons";
 import { Notice } from "@/components/Field";
 import { panelClass } from "@/components/Frame";
@@ -12,20 +11,8 @@ import { deleteEvent, type ActionState } from "./actions";
 
 type Props = { access: EventAccess; path: string; drawn: boolean; past: boolean; others: number };
 
-export function DeleteEvent(props: Props) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="mt-10 border-t border-or-pale/15 pt-6">
-      {open ? <DeleteForm {...props} onClose={() => setOpen(false)} /> : (
-        <button type="button" onClick={() => setOpen(true)} className={buttonClass({ variant: "quiet", size: "sm" })}>
-          <Trash2 size={15} aria-hidden="true" />Supprimer l’événement
-        </button>
-      )}
-    </div>
-  );
-}
-
-function DeleteForm({ access, path, drawn, past, others, onClose }: Props & { onClose: () => void }) {
+/** Opened from the event's options. */
+export function DeleteForm({ access, path, drawn, past, others, onClose }: Props & { onClose: () => void }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(async (prev, form) => {
     const next = await deleteEvent(access, prev, form);
     if (next.ok) {

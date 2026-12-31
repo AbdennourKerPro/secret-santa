@@ -18,7 +18,7 @@ Pour que personne n’utilise le site pour envoyer des e-mails en masse, chaque 
 
 `/confidentialite` explique ce que le site garde et qui peut le lire. Mettre à jour cette page quand une nouvelle donnée est enregistrée ou qu’un service change. L’adresse de contact vient de `CONTACT_EMAIL`. Elle est lue au moment du build : redéployer après un changement.
 
-« Supprimer mon compte », en bas de « Mes Secret Santa », demande le mot de passe et efface tout immédiatement. Un événement sans tirage disparaît avec son organisateur. Après le tirage, il reste pour les autres : la personne partie devient « Compte supprimé », avec une adresse vide, sans liste, message, photo ni réaction. Un événement que tout le monde a quitté est effacé. Une personne sans compte doit passer par l’adresse de contact.
+« Supprimer mon compte », dans « Mon compte » (menu en haut à droite), demande le mot de passe et efface tout immédiatement. Un événement sans tirage disparaît avec son organisateur. Après le tirage, il reste pour les autres : la personne partie devient « Compte supprimé », avec une adresse vide, sans liste, message, photo ni réaction. Un événement que tout le monde a quitté est effacé. Une personne sans compte doit passer par l’adresse de contact.
 
 « Supprimer l’événement », en bas de la page d’organisation, efface un seul événement pour tout le monde. Après le tirage, une case de confirmation est obligatoire. Si l’échange n’a pas eu lieu, l’organisateur choisit de prévenir ou non les participants, par notification ou à défaut par mail.
 

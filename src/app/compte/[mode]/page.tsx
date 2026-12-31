@@ -35,7 +35,7 @@ async function RequestContent({ params }: { params: Params }) {
     {page.mode === "create" ? (
       <OtherWay question="Déjà un compte ?">
         <ButtonLink href="/connexion" variant="secondary">Se connecter</ButtonLink>
-        <ButtonLink href="/confidentialite" variant="quiet" size="sm" className="mt-4 justify-self-center">Ce que le site garde sur toi</ButtonLink>
+        <ButtonLink href="/confidentialite" variant="quiet" size="sm" className="justify-self-center">Ce que le site garde sur toi</ButtonLink>
       </OtherWay>
     ) : (
       <OtherWay question="Autres solutions">

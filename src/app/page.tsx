@@ -2,20 +2,20 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { accountsEnabled, accountHomeEnabled } from "@/lib/account/config";
 import { currentAccount } from "@/lib/account/session";
-import { LoginFallback, LoginPanel } from "./compte/LoginPanel";
+import { Welcome } from "./Welcome";
 import { List, Plus } from "lucide-react";
 import { ButtonLink } from "@/components/Buttons";
 import { Frame } from "@/components/Frame";
 import { SnowGlobe } from "@/components/SnowGlobe";
 
 export default function Home() {
-  if (accountHomeEnabled()) return <Suspense fallback={<LoginFallback />}><AccountHome /></Suspense>;
+  if (accountHomeEnabled()) return <Suspense fallback={<Frame glow="center" home={false}><div className="flex-1" /></Frame>}><AccountHome /></Suspense>;
   return <LegacyHome />;
 }
 
 async function AccountHome() {
   if (await currentAccount()) redirect("/mes-secret-santa");
-  return <LoginPanel next="/mes-secret-santa" />;
+  return <Welcome />;
 }
 
 function LegacyHome() {

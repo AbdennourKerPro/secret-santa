@@ -10,9 +10,8 @@ import { formatDate } from "@/lib/mail";
 import { participantsOf } from "@/lib/queries";
 import { MAX_PARTICIPANTS, MIN_PARTICIPANTS } from "@/lib/validation";
 import { AddParticipantForm, DrawButton, ReminderButton, ResendAllButton } from "./Controls";
-import { DeleteEvent } from "./DeleteEvent";
 import { removeParticipant } from "./actions";
-import { EditEvent } from "./EditEvent";
+import { EventOptions } from "./EventOptions";
 import { Remember } from "./Remember";
 
 export function OrganizerPage({ credential }: { credential: Promise<EventAccess> }) {
@@ -87,12 +86,14 @@ async function Dashboard({ credential }: { credential: Promise<EventAccess> }) {
       {access.kind === "link" && <Remember path={organizerAccessPath(access)} name={s.name} exchangeDate={s.exchangeDate} />}
 
       <div className="min-w-0 lg:sticky lg:top-10 lg:self-start">
-        <PageTitle>{s.name}</PageTitle>
+        <EventOptions access={access} path={organizerAccessPath(access)} name={s.name} exchangeDate={s.exchangeDate} budget={s.budget} message={s.message}
+          drawn={drawn} past={isPast(s.exchangeDate)} others={others}>
+          <PageTitle>{s.name}</PageTitle>
+        </EventOptions>
         <ul className="mt-4 grid gap-2 text-or-pale/85">
           <li className="flex items-center gap-2.5"><CalendarDays size={18} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />{formatDate(s.exchangeDate)}</li>
           <li className="flex items-center gap-2.5"><Wallet size={18} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />{s.budget} {s.currency} par cadeau</li>
         </ul>
-        <EditEvent access={access} name={s.name} exchangeDate={s.exchangeDate} budget={s.budget} message={s.message} drawn={drawn} />
         <NextStep access={access} people={people.filter((p) => !isGone(p))} drawn={drawn} />
         <SantaList className="mx-auto mt-10 hidden w-full max-w-[220px] lg:block" />
       </div>
@@ -132,7 +133,6 @@ async function Dashboard({ credential }: { credential: Promise<EventAccess> }) {
           </ul>
         )}
       </section>
-      <DeleteEvent access={access} path={organizerAccessPath(access)} drawn={drawn} others={others} past={isPast(s.exchangeDate)} />
       </div>
     </main>
   );
