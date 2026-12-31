@@ -129,18 +129,17 @@ html[data-welcomed] .welcome-letter, html[data-welcomed] .welcome-rise { animati
 
 /* ---------- Mascots and snow globe ---------- */
 /* Every moving part turns around a point of its own box, whichever drawing it is in. Without this, the
-   origin is a corner of the whole drawing and limbs fly off the body. */
+   origin is a corner of the whole drawing and limbs fly off the body. Only the moving parts: on a plain
+   group it would also shift the scale and rotation written in its transform attribute. */
 svg :is(.santa-wave, .mascot-breathe, .mascot-blink, .deer-bob, .elf-hop, .bell-ring, .star-glow, .globe-halo,
-  .gallop, .elf-work-a, .elf-work-b, .bow-pop, .sparkle, .list-sway),
-.mascot g, .snow-globe g, .snow-globe circle, .snow-globe rect, .snow-globe path {
+  .gallop, .elf-work-a, .elf-work-b, .bow-pop, .sparkle, .list-sway) {
   transform-box: fill-box;
 }
 /* Three waves from the elbow, then a pause. */
 .santa-wave { transform-origin: 50% 100%; animation: santa-wave 3.6s ease-in-out infinite; }
 @keyframes santa-wave {
-  0%, 60%, 100% { transform: rotate(-12deg); }
-  10%, 30%, 50% { transform: rotate(16deg); }
-  20%, 40% { transform: rotate(-12deg); }
+  0%, 20%, 40%, 60%, 100% { transform: rotate(-2deg); }
+  10%, 30%, 50% { transform: rotate(26deg); }
 }
 
 .mascot-breathe { transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; }

@@ -34,7 +34,7 @@ export function Santa({ pose = "wave", glasses = false }: { pose?: "wave" | "hol
           {/* The upper arm stays on the shoulder. The forearm is drawn straight up from the elbow (0,0), so the
               bottom centre of its box is the elbow: that is the point it turns around. */}
           <path d="M19 -44 Q27 -44 34 -50" stroke="#c41e3a" strokeWidth={10} strokeLinecap="round" fill="none" />
-          <g transform="translate(34 -50) rotate(10)">
+          <g transform="translate(34 -50)">
             <g className="santa-wave">
               <path d="M0 0 V-14" stroke="#c41e3a" strokeWidth={10} strokeLinecap="round" fill="none" />
               <circle cx={0} cy={-22} r={5.5} fill={INK} />
