@@ -41,7 +41,7 @@ export function SnowLayer() {
         onClick={toggle}
         aria-pressed={on}
         aria-label={on ? "Couper la neige" : "Activer la neige"}
-        className="absolute right-4 top-[calc(env(safe-area-inset-top)+1rem)] z-20 flex h-11 w-11 items-center justify-center rounded-full border border-or-pale/30 text-or-pale transition-colors hover:border-or hover:bg-white/5 sm:right-[3.25rem] sm:top-10"
+        className="absolute right-4 top-[calc(env(safe-area-inset-top)+1rem)] z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.06] text-or-pale transition-colors hover:bg-white/[0.13] sm:right-[3.25rem] sm:top-10"
       >
         <Snowflake size={22} strokeWidth={1.5} className={on ? "" : "opacity-40"} />
       </button>

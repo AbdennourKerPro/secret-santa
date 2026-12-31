@@ -106,7 +106,7 @@ describe("comptes sur une copie PostgreSQL isolée", () => {
     vi.stubEnv("SANTA_ACCOUNTS", "pilot");
     const form = new FormData();
     form.set("email", email);
-    await requestLink("activate", {}, form);
+    await requestLink("create", {}, form);
     await Promise.all(fixtures.deferred.splice(0));
     const [recipient, kind, url] = vi.mocked(sendAccountMail).mock.calls[0];
     expect([recipient, kind]).toEqual([email, "activate"]);
@@ -195,10 +195,10 @@ describe("comptes sur une copie PostgreSQL isolée", () => {
     const event = await makeEvent(email);
     const form = new FormData();
     form.set("email", email);
-    const withoutInvitation = await requestLink("activate", {}, form);
+    const unknown = await requestLink("reset", {}, form);
     await Promise.all(fixtures.deferred.splice(0));
     expect(sendAccountMail).not.toHaveBeenCalled();
-    expect(await requestLink("create", {}, form)).toEqual(withoutInvitation);
+    expect(await requestLink("create", {}, form)).toEqual(unknown); // same answer: it never tells who has an account
     await Promise.all(fixtures.deferred.splice(0));
     const [recipient, kind, url] = vi.mocked(sendAccountMail).mock.calls[0];
     expect([recipient, kind]).toEqual([email, "activate"]);

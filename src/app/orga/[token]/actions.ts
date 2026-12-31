@@ -1,15 +1,16 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { assignment, db, participant, santa } from "@/db";
 import { drawCycle } from "@/lib/draw";
-import { appUrl, participantMail, reminderMail, sendMail } from "@/lib/mail";
+import { appUrl, MailError, participantMail, reminderMail, sendMail, sendMails } from "@/lib/mail";
 import { inTransaction } from "@/db/transaction";
 import { accountsEnabled, giftPath } from "@/lib/account/config";
 import { organizerAccess, organizerAccessPath, type EventAccess } from "@/lib/account/event-access";
 import { approveInvitation, deliverInvitation } from "@/lib/account/invitations";
+import { allowDaily, DAILY } from "@/lib/account/rate-limit";
 import { lockEmail } from "@/lib/account/store";
 import { notifyAccount } from "@/lib/push";
 import { hashToken, newToken } from "@/lib/tokens";
@@ -26,6 +27,22 @@ function mailFor(s: typeof santa.$inferSelect, p: { name: string }, url: string)
     santaName: s.name, participantName: p.name, organizerName: s.organizerName, exchangeDate: s.exchangeDate,
     budget: s.budget, currency: s.currency, message: s.message, url, accountAccess: url.includes("/evenements/"),
   });
+}
+
+type Player = typeof participant.$inferSelect;
+
+/** Mails everyone their access in one go and notes who got it. Returns what to tell the organizer about the others. */
+async function mailDraw(s: typeof santa.$inferSelect, people: Player[], tokens: Map<string, string>): Promise<ActionState> {
+  const errors = await sendMails(people.map((p) => ({ to: p.email, ...mailFor(s, p, playerUrl(s.id, p.accountId, tokens.get(p.id)!)) })));
+  const reached = people.filter((_, i) => !errors[i]).map((p) => p.id);
+  if (reached.length) await db().update(participant).set({ emailSentAt: new Date() }).where(inArray(participant.id, reached));
+  const failed = errors.filter((e) => e !== null);
+  for (const e of failed) console.error("Mail participant non envoyé", e.message);
+  if (!failed.length) return { ok: "Chaque participant a reçu son e-mail." };
+  return {
+    error: `${failed.length} e-mail(s) n’ont pas pu partir. ` + (failed.some((e) => e.quota)
+      ? "La limite d’envoi du site est atteinte pour aujourd’hui : renvoie-les demain." : "Renvoie-les dans un instant."),
+  };
 }
 
 /** Name, date, budget and message stay editable after the draw: participants read them live on their page. */
@@ -51,6 +68,10 @@ export async function addParticipant(access: EventAccess, _prev: ActionState, fo
   if (!parsed.success) return { errors: fieldErrors(parsed.error) };
   const { email, name } = parsed.data;
   const enabled = accountsEnabled();
+  if (enabled && !await allowDaily("invitation", s.organizerAccountId ?? s.id)) {
+    return { error: `Tu as envoyé ${DAILY.invitation} invitations aujourd’hui, le maximum par jour. Ajoute les autres demain.` };
+  }
+  if (enabled && !await allowDaily("invited", email)) return { error: "Cette adresse ne peut plus recevoir d’invitation aujourd’hui. Réessaie demain." };
   const added = await inTransaction(async (tx) => {
     if (enabled) await lockEmail(tx, email);
     const [event] = await tx.select().from(santa).where(eq(santa.id, s.id)).for("update");
@@ -73,7 +94,7 @@ export async function addParticipant(access: EventAccess, _prev: ActionState, fo
       if (await deliverInvitation(s.id, email, true) === "failed") throw new Error();
     } catch {
       revalidatePath(organizerAccessPath(access));
-      return { error: "Participant ajouté. L’invitation au compte n’a pas pu être envoyée. La personne peut demander un lien depuis la page de connexion." };
+      return { error: "Participant ajouté. L’invitation au compte n’a pas pu être envoyée. La personne peut choisir « Créer un compte » sur le site avec cette adresse." };
     }
   }
   revalidatePath(organizerAccessPath(access));
@@ -114,18 +135,25 @@ export async function runDraw(access: EventAccess, _prev: ActionState): Promise<
     title: "Le tirage est fait !", body: `${s.name} : découvre à qui tu offres un cadeau.`, url: giftPath(s.id), tag: giftPath(s.id),
   }))));
 
-  const results = await Promise.allSettled(
-    people.map(async (p) => {
-      await sendMail({ to: p.email, ...mailFor(s, p, playerUrl(s.id, p.accountId, tokens.get(p.id)!)) });
-      await db().update(participant).set({ emailSentAt: new Date() }).where(eq(participant.id, p.id));
-    }),
-  );
-  const failed = results.filter((r) => r.status === "rejected").length;
-  results.forEach((r) => r.status === "rejected" && console.error("Mail participant non envoyé", r.reason));
+  const result = await mailDraw(s, people, tokens);
   revalidatePath(organizerAccessPath(access));
-  return failed
-    ? { error: `Tirage fait, mais ${failed} e-mail(s) n'ont pas pu partir. Utilise « Renvoyer » sur les lignes concernées.` }
-    : { ok: "Tirage fait ! Chaque participant a reçu son e-mail." };
+  return result;
+}
+
+/** Sends the draw mail again to everyone it never reached. Their link was never delivered, so a new one replaces it. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- signature required by useActionState
+export async function resendUnsent(access: EventAccess, _prev: ActionState): Promise<ActionState> {
+  const s = await organizerAccess(access);
+  if (!s.drawnAt) return { error: "Le tirage n’est pas encore fait." };
+  const people = await db().select().from(participant)
+    .where(and(eq(participant.santaId, s.id), isNull(participant.emailSentAt))).orderBy(asc(participant.createdAt));
+  const tokens = new Map(people.map((p) => [p.id, newToken()]));
+  await inTransaction(async (tx) => {
+    for (const p of people) await tx.update(participant).set({ tokenHash: hashToken(tokens.get(p.id)!) }).where(eq(participant.id, p.id));
+  });
+  const result = people.length ? await mailDraw(s, people, tokens) : { ok: "Chaque participant a reçu son e-mail." };
+  revalidatePath(organizerAccessPath(access));
+  return result;
 }
 
 export type ReminderState = { status?: "sent" | "error"; message?: string };
@@ -142,6 +170,8 @@ export async function sendReminder(access: EventAccess, participantId: string, _
   const [p] = await db().select().from(participant).where(and(eq(participant.id, participantId), eq(participant.santaId, s.id))).limit(1);
   if (!p) return { status: "error", message: "Participant introuvable." };
 
+  if (!await allowDaily("reminder", p.id)) return { status: "error", message: `Déjà ${DAILY.reminder} e-mails aujourd’hui. Réessaie demain.` };
+
   const playerToken = newToken();
   const accountAccess = accountsEnabled() && !!p.accountId;
   const url = playerUrl(s.id, p.accountId, playerToken);
@@ -155,7 +185,8 @@ export async function sendReminder(access: EventAccess, participantId: string, _
     console.error("Rappel non envoyé", e);
     // Only roll back our own link, in case another send replaced it meanwhile.
     if (!accountAccess) await db().update(participant).set({ tokenHash: p.tokenHash }).where(and(eq(participant.id, p.id), eq(participant.tokenHash, hashToken(playerToken))));
-    return { status: "error", message: "L'e-mail n'a pas pu partir. Réessaie dans un instant." };
+    return { status: "error", message: e instanceof MailError && e.quota
+      ? "La limite d’envoi du site est atteinte pour aujourd’hui. Réessaie demain." : "L’e-mail n’a pas pu partir. Réessaie dans un instant." };
   }
   await db().update(participant).set({ emailSentAt: new Date() }).where(eq(participant.id, p.id));
   revalidatePath(organizerAccessPath(access));

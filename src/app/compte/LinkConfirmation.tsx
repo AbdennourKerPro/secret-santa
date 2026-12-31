@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ACCOUNT_TOKEN } from "@/lib/account/config";
 import type { Purpose } from "@/lib/account/store";
-import { accountLinkClass } from "./AccountPanel";
+import { ButtonLink } from "@/components/Buttons";
 import { inspectLink } from "./actions";
 import { ConfirmForm } from "./Forms";
 
@@ -44,11 +43,10 @@ export function LinkConfirmation({ purpose }: { purpose: Purpose }) {
     {link && !link.email && !link.unavailable && <p role="alert" className="text-or-pale/90">Ce lien a expiré ou a déjà été utilisé.</p>}
     {link?.unavailable && <p role="alert" className="text-or-pale/90">Impossible de vérifier le lien. Recharge cette page pour réessayer.</p>}
     {link?.email && <ConfirmForm key={link.secret} email={link.email} purpose={purpose} secret={link.secret} />}
-    <nav aria-label="Accès au compte" className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
-      <Link href={purpose === "reset" ? "/compte/mot-de-passe-oublie" : "/compte/activation"} className={accountLinkClass}>Demander un nouveau lien</Link>
-      <Link href="/connexion" className={accountLinkClass}>Me connecter</Link>
-      {purpose === "activate" && <Link href="/compte/inscription" className={accountLinkClass}>Reprendre la création de mon Secret Santa</Link>}
-    </nav>
+    {(malformed || (link && !link.email)) && <nav aria-label="Accès au compte" className="mt-6 grid gap-3">
+      <ButtonLink href={purpose === "reset" ? "/compte/mot-de-passe-oublie" : "/compte/inscription"}>Demander un nouveau lien</ButtonLink>
+      <ButtonLink href="/connexion" variant="secondary">Me connecter</ButtonLink>
+    </nav>}
     <noscript><p className="mt-4 text-or-pale">Active JavaScript dans ton navigateur pour vérifier ce lien.</p></noscript>
   </>;
 }

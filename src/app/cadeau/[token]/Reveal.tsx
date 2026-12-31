@@ -4,6 +4,7 @@ import type { EventAccess } from "@/lib/account/event-access";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
+import { ButtonLink, buttonClass } from "@/components/Buttons";
 import { MascotIcon } from "@/components/mascots/Mascots";
 import { markOpened } from "./actions";
 import { useReveal } from "./RevealState";
@@ -12,7 +13,7 @@ import { useReveal } from "./RevealState";
  * The gift box that opens on the participant's very first visit. Once the server has recorded
  * opened_at, later visits go straight to the name, without the box.
  */
-export function Reveal({ access, initialReceiver }: { access: EventAccess; initialReceiver: string | null }) {
+export function Reveal({ access, base, initialReceiver }: { access: EventAccess; base: string; initialReceiver: string | null }) {
   // Initial state only: when the server re-renders after the first opening, the animation keeps going.
   const [receiverName, setReceiverName] = useState(initialReceiver);
   const [animated] = useState(!initialReceiver);
@@ -41,7 +42,7 @@ export function Reveal({ access, initialReceiver }: { access: EventAccess; initi
   };
 
   return (
-    <div className={`flex w-full flex-col items-center justify-center text-center ${animated ? "min-h-[360px]" : "py-8"}`}>
+    <div className={`flex w-full flex-col items-center justify-center text-center py-8 ${animated ? "min-h-[360px]" : ""}`}>
       <AnimatePresence mode="wait">
         {!receiverName ? (
           <motion.button
@@ -68,7 +69,7 @@ export function Reveal({ access, initialReceiver }: { access: EventAccess; initi
                 <span className="absolute right-0 top-1 h-6 w-8 rotate-[18deg] rounded-full border-4 border-or" />
               </span>
             </span>
-            <span className="inline-flex h-14 items-center rounded-full bg-neige px-8 text-lg font-semibold text-rouge-profond shadow-[0_10px_40px_-10px_rgba(255,59,78,0.8)] transition group-hover:-translate-y-0.5 group-hover:bg-or-pale">{pending ? "Ouverture…" : "Ouvre ton cadeau"}</span>
+            <span className={buttonClass({ className: "min-h-14 px-8 text-lg group-hover:bg-or-pale" })}>{pending ? "Ouverture…" : "Ouvre ton cadeau"}</span>
           </motion.button>
         ) : (
           <motion.div
@@ -86,6 +87,10 @@ export function Reveal({ access, initialReceiver }: { access: EventAccess; initi
               <MascotIcon kind="elf" size={64} />
             </div>
             <p className="mt-3 text-or-pale">Chut, c&rsquo;est un secret !</p>
+            <div className="mt-7 grid gap-3 sm:flex sm:justify-center">
+              <ButtonLink href={`${base}/tire-au-sort`} className="[overflow-wrap:anywhere]">Écrire à {receiverName}</ButtonLink>
+              <ButtonLink href={`${base}/pere-noel#liste`} variant="secondary">Remplir ma liste</ButtonLink>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

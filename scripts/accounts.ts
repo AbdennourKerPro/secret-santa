@@ -44,7 +44,7 @@ async function main() {
   for (const email of emails) {
     if (!await approveHistorical(event, email)) throw new Error("Le périmètre a changé. Relance la prévisualisation.");
     if (!send) {
-      console.log(`${email} : autorisée. Demande le lien depuis « Activer mon compte ».`);
+      console.log(`${email} : autorisée. Demande le lien depuis « Créer un compte ».`);
       continue;
     }
     const status = await deliverInvitation(event, email, args.includes("--resend"));

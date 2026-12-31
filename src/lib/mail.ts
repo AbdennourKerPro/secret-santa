@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { Resend } from "resend";
 
 export function appUrl(): string {
@@ -14,19 +15,58 @@ export function formatDate(iso: string): string {
 type Content = { subject: string; html: string; text: string };
 type Mail = Content & { to: string; idempotencyKey?: string };
 
+export class MailError extends Error {
+  /** True when the sending allowance of the day or month is used up: trying again right away is pointless. */
+  readonly quota: boolean;
+  constructor(cause: { message: string; name?: string }) {
+    super(`Envoi impossible : ${cause.message}`);
+    this.quota = cause.name === "daily_quota_exceeded" || cause.name === "monthly_quota_exceeded";
+  }
+}
+
+const payload = (mail: Mail) => ({
+  from: process.env.MAIL_FROM ?? "Secret Santa <santa@abdennour.tech>",
+  to: mail.to, subject: mail.subject, html: mail.html, text: mail.text,
+});
+
+const logInstead = (mail: Mail) =>
+  console.info(`[mail non envoyé, RESEND_API_KEY absent] à ${mail.to} : ${mail.subject}\n${mail.text}`);
+
 /** Sends through Resend. Without an API key (local dev), logs the mail instead. */
 export async function sendMail(mail: Mail): Promise<void> {
   const key = process.env.RESEND_API_KEY;
-  if (!key) {
-    console.info(`[mail non envoyé, RESEND_API_KEY absent] à ${mail.to} : ${mail.subject}\n${mail.text}`);
-    return;
-  }
-  const from = process.env.MAIL_FROM ?? "Secret Santa <santa@abdennour.tech>";
+  if (!key) return logInstead(mail);
   const { error } = await new Resend(key).emails.send(
-    { from, to: mail.to, subject: mail.subject, html: mail.html, text: mail.text },
-    mail.idempotencyKey ? { idempotencyKey: mail.idempotencyKey } : undefined,
+    payload(mail), mail.idempotencyKey ? { idempotencyKey: mail.idempotencyKey } : undefined,
   );
-  if (error) throw new Error(`Envoi impossible : ${error.message}`);
+  if (error) throw new MailError(error);
+}
+
+/** Resend's maximum for one batch, and above the size of the largest event. */
+const BATCH = 100;
+
+/**
+ * Sends many mails in a single request, so a large group never hits Resend's limit of requests per second.
+ * Returns one entry per mail, in order: null when it was accepted, the error otherwise.
+ */
+export async function sendMails(mails: Mail[]): Promise<(MailError | null)[]> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return mails.map((mail) => { logInstead(mail); return null; });
+  const results: (MailError | null)[] = [];
+  for (let start = 0; start < mails.length; start += BATCH) {
+    const chunk = mails.slice(start, start + BATCH);
+    const options = { idempotencyKey: randomUUID(), batchValidation: "permissive" as const };
+    let attempt = await new Resend(key).batch.send(chunk.map(payload), options);
+    // Busy or unreachable: one more try. The same key guarantees that nobody receives the mail twice.
+    if (attempt.error && (attempt.error.name === "rate_limit_exceeded" || attempt.error.name === "application_error")) {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      attempt = await new Resend(key).batch.send(chunk.map(payload), options);
+    }
+    const { data, error } = attempt;
+    const refused = new Map(data?.errors?.map((e) => [e.index, new MailError(e)]));
+    results.push(...chunk.map((_, i) => error ? new MailError(error) : refused.get(i) ?? null));
+  }
+  return results;
 }
 
 /** Email-safe layout: inline styles, no web fonts, no animation. */
@@ -66,6 +106,27 @@ export function accountMail(kind: "activate" | "reset" | "login", url: string): 
     subject: `Secret Santa — ${label}`,
     html: layout("Ton compte Secret Santa", `<p>${body}</p>`, { label, url }, note),
     text: `${body}\n${label} : ${url}\n${note}`,
+  };
+}
+
+/** Tells people who invites them and to what, so that the mail is not mistaken for spam. */
+export function invitationMail(p: {
+  santaName: string; participantName: string; organizerName: string; exchangeDate: string; budget: number; currency: string;
+  url: string; hasAccount: boolean;
+}): Content {
+  const when = formatDate(p.exchangeDate);
+  const label = p.hasAccount ? "Me connecter" : "Créer mon compte";
+  const step = p.hasAccount ? "Tu as déjà un compte : connecte-toi pour retrouver cet événement."
+    : "Crée ton compte pour participer. Il te suffit de choisir un mot de passe.";
+  const later = p.hasAccount ? "" : `Ce lien est valable 7 jours. Ensuite, va sur ${appUrl()} et choisis « Créer un compte » avec cette adresse. `;
+  const note = `${later}Tu ne connais pas ${p.organizerName} ? Ignore simplement ce message.`;
+  return {
+    subject: `${p.organizerName} t’invite au Secret Santa « ${p.santaName} »`,
+    html: layout(p.santaName, `<p>Bonjour ${esc(p.participantName)},</p>
+<p><strong>${esc(p.organizerName)}</strong> t’invite au Secret Santa <strong>${esc(p.santaName)}</strong>.</p>
+<p>Échange des cadeaux : <strong>${esc(when)}</strong><br>Budget : <strong>${p.budget}&nbsp;${esc(p.currency)}</strong></p>
+<p>${step} Tu recevras un autre e-mail le jour du tirage.</p>`, { label, url: p.url }, note),
+    text: `Bonjour ${p.participantName}, ${p.organizerName} t’invite au Secret Santa « ${p.santaName} ». Échange le ${when}, budget ${p.budget} ${p.currency}.\n${step} Tu recevras un autre e-mail le jour du tirage.\n${label} : ${p.url}\n${note}`,
   };
 }
 

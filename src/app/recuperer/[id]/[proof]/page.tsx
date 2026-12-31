@@ -1,8 +1,7 @@
 import { Suspense } from "react";
 import { eq } from "drizzle-orm";
 import { Frame, PageTitle } from "@/components/Frame";
-import { PillLink } from "@/components/Buttons";
-import { pillPrimary } from "@/components/Field";
+import { buttonClass, ButtonLink } from "@/components/Buttons";
 import { db, santa } from "@/db";
 import { validRecoveryProof } from "@/lib/recovery";
 import { confirmRecovery } from "./actions";
@@ -22,19 +21,19 @@ async function Recovery({ params }: { params: Params }) {
     : [];
   const valid = event && validRecoveryProof(id, proof, event.hash);
   return (
-    <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pb-12">
-      <PageTitle kicker="Accès organisateur">{valid ? event.name : "Lien expiré ou déjà utilisé"}</PageTitle>
+    <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pb-16 pt-6">
+      <PageTitle>{valid ? event.name : "Lien expiré ou déjà utilisé"}</PageTitle>
       {valid ? (
         <div className="mt-8 grid gap-6">
           <p className="text-or-pale/80">Confirme pour ouvrir ton tableau de bord avec un nouvel accès privé. Ton ancien lien organisateur sera remplacé. Le tirage et les accès des participants restent inchangés.</p>
           <form action={confirmRecovery.bind(null, id, proof)}>
-            <button type="submit" className={pillPrimary}>Ouvrir mon tableau de bord</button>
+            <button type="submit" className={buttonClass()}>Ouvrir mon tableau de bord</button>
           </form>
         </div>
       ) : (
         <div className="mt-8 grid justify-items-start gap-6">
           <p className="text-or-pale/80">Demande un nouvel e-mail pour retrouver ton accès organisateur.</p>
-          <PillLink href="/mes-secret-santa">Recevoir un nouveau lien</PillLink>
+          <ButtonLink href="/mes-secret-santa">Recevoir un nouveau lien</ButtonLink>
         </div>
       )}
     </main>

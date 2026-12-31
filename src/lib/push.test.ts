@@ -10,7 +10,7 @@ import { generateRequestDetails, sendNotification } from "web-push";
 import * as schema from "@/db/schema";
 import { reactToMessage, sendMessage } from "@/app/cadeau/[token]/actions";
 import { runDraw } from "@/app/orga/[token]/actions";
-import { sendMail } from "@/lib/mail";
+import { sendMail, sendMails } from "@/lib/mail";
 import { hashToken, newToken } from "@/lib/tokens";
 import { disableNotifications, enableNotifications, testNotification } from "@/app/mes-secret-santa/notifications";
 import { notifyAccount, pushKeys, subscriptionSchema } from "./push";
@@ -22,7 +22,7 @@ const fixtures = vi.hoisted(() => ({
 }));
 vi.mock("@/db", async () => ({ ...await import("@/db/schema"), db: () => fixtures.adapter }));
 vi.mock("@/db/transaction", () => ({ inTransaction: (work: Parameters<typeof fixtures.adapter.transaction>[0]) => fixtures.adapter.transaction(work) }));
-vi.mock("@/lib/mail", async (original) => ({ ...await original<typeof import("@/lib/mail")>(), sendMail: vi.fn() }));
+vi.mock("@/lib/mail", async (original) => ({ ...await original<typeof import("@/lib/mail")>(), sendMail: vi.fn(), sendMails: vi.fn(async (mails: unknown[]) => mails.map(() => null)) }));
 vi.mock("web-push", async (original) => ({ ...await original<typeof import("web-push")>(), sendNotification: vi.fn() }));
 vi.mock("next/server", () => ({ after: (work: () => Promise<unknown>) => fixtures.deferred.push(work()) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), io: async () => {} }));
@@ -177,7 +177,8 @@ it("prévient du tirage puis de chaque message, et n’envoie un mail que sans n
     expect(await as(from.secret, () => sendMessage(access, role, form))).toMatchObject({ ok: "Envoyé." });
     expect(sent()).toEqual([{ endpoint: to.endpoint, title, body: "Noël en famille", url: gift + page, tag: gift + page }]);
   }
-  expect(sendMail).toHaveBeenCalledTimes(3); // the draw only: every message reached a phone
+  expect(vi.mocked(sendMails).mock.calls.map(([mails]) => mails.length)).toEqual([3]); // the draw, in one request
+  expect(sendMail).not.toHaveBeenCalled(); // every message reached a phone
 
   // A first reaction notifies the author of the message, in both directions.
   const thread = await sql.select().from(schema.message).where(eq(schema.message.giverId, pairs[0].giverId));
@@ -199,7 +200,7 @@ it("prévient du tirage puis de chaque message, et n’envoie un mail que sans n
   }
   send.mockRejectedValueOnce(new Error("service en panne"));
   expect(await as(giver.secret, () => reactToMessage(access, "out", fromReceiver, "🎅"))).toMatchObject({ ok: expect.any(String) });
-  expect(sendMail).toHaveBeenCalledTimes(3); // never a mail for a reaction
+  expect(sendMail).not.toHaveBeenCalled(); // never a mail for a reaction
 
   // Without a working phone, the mail comes back, at most once a day and per direction.
   const write = () => as(giver.secret, () => sendMessage(access, "out", form));

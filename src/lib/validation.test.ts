@@ -26,6 +26,17 @@ describe("createSantaSchema", () => {
   });
 });
 
+it("refuse une adresse de site dans les noms envoyés par e-mail", () => {
+  for (const name of ["Gagne sur arnaque.com", "https://x", "www.x", "voir promo.example/ici"]) {
+    expect(createSantaSchema.safeParse({ ...valid, name }).success, name).toBe(false);
+    expect(createSantaSchema.safeParse({ ...valid, organizerName: name }).success, name).toBe(false);
+    expect(participantSchema.safeParse({ name, email: "lea@x.fr" }).success, name).toBe(false);
+  }
+  for (const name of ["Noël 2027", "J.-P. Martin", "M. Dupont", "Équipe R&D... et Cie", "Anne-Lise"]) {
+    expect(createSantaSchema.safeParse({ ...valid, name }).success, name).toBe(true);
+  }
+});
+
 describe("participantSchema", () => {
   it("normalise et valide", () => {
     expect(participantSchema.parse({ name: " Léa ", email: "LEA@x.fr" })).toEqual({ name: "Léa", email: "lea@x.fr" });

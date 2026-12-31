@@ -1,12 +1,12 @@
 import { createHmac, randomUUID } from "node:crypto";
-import { and, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import { account, accountInvitation, accountLink, accountRateLimit, accountSession, db, invitationDelivery, participant, santa } from "@/db";
 import { inTransaction, type Transaction } from "@/db/transaction";
 import { hashToken } from "@/lib/tokens";
 import { emailSchema } from "@/lib/validation";
 import { accountsEnabled, loginPath } from "./config";
-import { sendAccountMail } from "./mail";
-import { attachApproved, LINK_AGE, lockEmail } from "./store";
+import { sendAccountMail, type Invitation } from "./mail";
+import { attachApproved, INVITATION_AGE, lockEmail } from "./store";
 
 type Event = typeof santa.$inferSelect;
 type Player = typeof participant.$inferSelect;
@@ -81,6 +81,20 @@ function deliverySecret(id: string) {
   return createHmac("sha256", key).update(`santa-invitation:${id}`).digest("base64url");
 }
 
+/** What the invitation says about the event. Undefined for organizers: nobody invites them. */
+async function invitationFor(santaId: string, email: string): Promise<Invitation | undefined> {
+  const [found] = await db().select({
+    organizer: accountInvitation.organizer, participantName: participant.name, santaName: santa.name,
+    organizerName: santa.organizerName, exchangeDate: santa.exchangeDate, budget: santa.budget, currency: santa.currency,
+  }).from(accountInvitation)
+    .innerJoin(santa, eq(santa.id, accountInvitation.santaId))
+    .innerJoin(participant, eq(participant.id, accountInvitation.participantId))
+    .where(and(eq(accountInvitation.santaId, santaId), eq(accountInvitation.email, email)));
+  if (!found) return;
+  const { organizer, ...invitation } = found;
+  return organizer ? undefined : invitation;
+}
+
 export async function deliverInvitation(santaId: string, email: string, resend = false): Promise<"sent" | "skipped" | "failed"> {
   if (!accountsEnabled()) return "skipped";
   const attempt = await inTransaction(async (tx) => {
@@ -98,7 +112,7 @@ export async function deliverInvitation(santaId: string, email: string, resend =
 
     const [owner] = await tx.select({ id: account.id }).from(account).where(eq(account.email, email));
     const id = randomUUID();
-    const expiresAt = new Date(Date.now() + LINK_AGE.activate);
+    const expiresAt = new Date(Date.now() + INVITATION_AGE);
     if (!owner) {
       await tx.insert(accountLink).values({
         tokenHash: hashToken(deliverySecret(id)), email, purpose: "activate", expiresAt,
@@ -111,9 +125,12 @@ export async function deliverInvitation(santaId: string, email: string, resend =
   });
   if (!attempt) return "skipped";
 
+  const invitation = await invitationFor(santaId, email);
   try {
     await sendAccountMail(email, attempt.kind, attempt.kind === "activate"
-      ? `/compte/activate#${deliverySecret(attempt.id)}` : loginPath("/mes-secret-santa"), `santa-invitation-${attempt.id}`);
+      ? `/compte/activate#${deliverySecret(attempt.id)}` : loginPath("/mes-secret-santa"),
+      // Resend refuses a known key with other content, for instance once the event has been renamed.
+      `santa-invitation-${attempt.id}-${hashToken(JSON.stringify(invitation ?? null)).slice(0, 12)}`, invitation);
   } catch {
     await db().update(invitationDelivery).set({ status: "failed" }).where(and(
       eq(invitationDelivery.id, attempt.id), sql`${invitationDelivery.status} <> 'sent'`,
@@ -123,12 +140,6 @@ export async function deliverInvitation(santaId: string, email: string, resend =
   await db().update(invitationDelivery).set({ status: "sent", sentAt: new Date() })
     .where(eq(invitationDelivery.id, attempt.id));
   return "sent";
-}
-
-export async function hasInvitation(tx: Transaction, email: string) {
-  const [scope] = await tx.select({ email: accountInvitation.email }).from(accountInvitation)
-    .where(and(eq(accountInvitation.email, email), or(eq(accountInvitation.organizer, true), sql`${accountInvitation.participantId} is not null`)));
-  return !!scope;
 }
 
 export async function cleanupAccounts() {
