@@ -8,10 +8,9 @@ export function LoginPanel({ next }: { next: string }) {
     <AccountPanel title="Secret Santa" globe>
       <LoginForm next={next} />
       <p className="mt-7 text-center text-or-pale/85">
-        Première visite ? <Link href="/compte/activation" className={`${accountLinkClass} font-semibold`}>Activer mon compte</Link>
+        Pas encore de compte ? <Link href="/compte/inscription" className={`${accountLinkClass} font-semibold`}>Créer un compte</Link>
       </p>
       <nav aria-label="Autres accès" className="mt-6 flex flex-wrap justify-center gap-x-4 border-t border-or-pale/15 pt-3 text-[0.8125rem] sm:gap-x-6 sm:text-sm">
-        <Link href="/compte/inscription" className="py-2 text-or-pale/75 hover:text-neige">Créer un Secret Santa</Link>
         <Link href="/mes-secret-santa" className="py-2 text-or-pale/75 hover:text-neige">Ancien accès organisateur</Link>
       </nav>
     </AccountPanel>

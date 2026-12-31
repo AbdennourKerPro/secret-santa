@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { accountsEnabled } from "@/lib/account/config";
 import { AccountPanel, accountLinkClass } from "../AccountPanel";
@@ -9,9 +9,8 @@ import { LinkConfirmation } from "../LinkConfirmation";
 export const metadata = { title: "Ton compte Secret Santa", robots: { index: false }, referrer: "no-referrer" };
 
 const pages = {
-  "activation": { mode: "activate", title: "Activer mon compte", help: "Utilise l’adresse à laquelle ton invitation a été envoyée." },
   "mot-de-passe-oublie": { mode: "reset", title: "Mot de passe oublié", help: "Saisis l’adresse utilisée pour te connecter." },
-  "inscription": { mode: "create", title: "Créer mon compte", help: "Tu recevras un lien pour définir ton mot de passe avant de créer ton Secret Santa." },
+  "inscription": { mode: "create", title: "Créer mon compte", help: "Tu recevras un lien pour choisir ton mot de passe. Si tu as été invité, utilise l’adresse qui a reçu l’invitation." },
 } as const;
 
 type Params = Promise<{ mode: string }>;
@@ -28,6 +27,7 @@ async function RequestContent({ params }: { params: Params }) {
       <LinkConfirmation purpose={mode} />
     </AccountPanel>;
   }
+  if (mode === "activation") redirect("/compte/inscription"); // address given in earlier mails
   if (!Object.hasOwn(pages, mode)) notFound();
   const page = pages[mode as keyof typeof pages];
   return <AccountPanel title={page.title}>

@@ -46,6 +46,6 @@ async function Events() {
       <summary className="cursor-pointer text-sm text-or-pale/90">Accès organisateur par lien</summary>
       <div className="mt-3"><SavedList /><RecoveryForm /></div>
     </details>
-    {!owner && <Link href="/compte/activation" className={`${accountLinkClass} mt-5 inline-block text-sm`}>Activer mon compte</Link>}
+    {!owner && <Link href="/compte/inscription" className={`${accountLinkClass} mt-5 inline-block text-sm`}>Créer un compte</Link>}
   </>;
 }

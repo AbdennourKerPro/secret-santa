@@ -5,7 +5,7 @@ import type { EventAccess } from "@/lib/account/event-access";
 import { useActionState } from "react";
 import { BellRing, Check, CircleAlert, LoaderCircle, Plus } from "lucide-react";
 import { inputClass, Notice, SubmitButton } from "@/components/Field";
-import { addParticipant, runDraw, sendReminder, type ActionState, type ReminderState } from "./actions";
+import { addParticipant, resendUnsent, runDraw, sendReminder, type ActionState, type ReminderState } from "./actions";
 
 export function AddParticipantForm({ access }: { access: EventAccess }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(addParticipant.bind(null, access), {});
@@ -51,6 +51,17 @@ export function DrawButton({ access, count }: { access: EventAccess; count: numb
     >
       {state.error && <Notice kind="error">{state.error}</Notice>}
       <SubmitButton pending={pending}>Lancer le tirage</SubmitButton>
+    </form>
+  );
+}
+
+/** Shown when some draw mails did not leave: one tap instead of one per person. */
+export function ResendAllButton({ access, count }: { access: EventAccess; count: number }) {
+  const [state, action, pending] = useActionState<ActionState, FormData>(resendUnsent.bind(null, access), {});
+  return (
+    <form action={action} className="mt-4 grid justify-items-center gap-3">
+      {state.error && <Notice kind="error">{state.error}</Notice>}
+      <SubmitButton pending={pending}>{count > 1 ? `Renvoyer les ${count} e-mails` : "Renvoyer l’e-mail"}</SubmitButton>
     </form>
   );
 }

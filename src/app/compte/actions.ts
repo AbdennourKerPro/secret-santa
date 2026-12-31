@@ -6,7 +6,6 @@ import { after } from "next/server";
 import { account, accountLink, db } from "@/db";
 import { inTransaction } from "@/db/transaction";
 import { accountsEnabled, loginPath, safeReturn } from "@/lib/account/config";
-import { hasInvitation } from "@/lib/account/invitations";
 import { sendAccountMail } from "@/lib/account/mail";
 import { hashPassword, validNewPassword, verifyPassword } from "@/lib/account/password";
 import { allowAttempt } from "@/lib/account/rate-limit";
@@ -39,7 +38,7 @@ export async function login(next: string, _state: FormState, form: FormData): Pr
   redirect(safeReturn(next));
 }
 
-export async function requestLink(mode: "activate" | "reset" | "create", _state: FormState, form: FormData): Promise<FormState> {
+export async function requestLink(mode: "create" | "reset", _state: FormState, form: FormData): Promise<FormState> {
   const notice = "Si cette adresse peut recevoir un lien, un e-mail va t’être envoyé.";
   if (!accountsEnabled()) return { error: "Les comptes sont temporairement indisponibles." };
   const email = emailSchema.safeParse(form.get("email"));
@@ -52,17 +51,14 @@ export async function requestLink(mode: "activate" | "reset" | "create", _state:
         await lockEmail(tx, email.data);
         const [owner] = await tx.select({ id: account.id }).from(account).where(eq(account.email, email.data));
         if (mode === "reset" && !owner) return;
-        if (mode === "activate" && !owner && !await hasInvitation(tx, email.data)) return;
 
-        if (mode !== "reset" && owner) {
-          return { kind: "login", path: loginPath(mode === "create" ? "/nouveau" : "/mes-secret-santa") } as const;
-        }
+        if (mode === "create" && owner) return { kind: "login", path: loginPath("/mes-secret-santa") } as const;
+        // Creating an account also attaches the events this address was invited to.
         const kind = mode === "reset" ? "reset" : "activate";
         const secret = newToken();
         await tx.insert(accountLink).values({
           tokenHash: hashToken(secret), purpose: kind, email: email.data,
           accountId: kind === "reset" ? owner.id : null,
-          returnTo: mode === "create" ? "/nouveau" : null,
           expiresAt: new Date(Date.now() + LINK_AGE[kind]),
         });
         return { kind, path: `/compte/${kind}#${secret}` } as const;

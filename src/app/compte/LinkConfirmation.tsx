@@ -45,9 +45,8 @@ export function LinkConfirmation({ purpose }: { purpose: Purpose }) {
     {link?.unavailable && <p role="alert" className="text-or-pale/90">Impossible de vérifier le lien. Recharge cette page pour réessayer.</p>}
     {link?.email && <ConfirmForm key={link.secret} email={link.email} purpose={purpose} secret={link.secret} />}
     <nav aria-label="Accès au compte" className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
-      <Link href={purpose === "reset" ? "/compte/mot-de-passe-oublie" : "/compte/activation"} className={accountLinkClass}>Demander un nouveau lien</Link>
+      <Link href={purpose === "reset" ? "/compte/mot-de-passe-oublie" : "/compte/inscription"} className={accountLinkClass}>Demander un nouveau lien</Link>
       <Link href="/connexion" className={accountLinkClass}>Me connecter</Link>
-      {purpose === "activate" && <Link href="/compte/inscription" className={accountLinkClass}>Reprendre la création de mon Secret Santa</Link>}
     </nav>
     <noscript><p className="mt-4 text-or-pale">Active JavaScript dans ton navigateur pour vérifier ce lien.</p></noscript>
   </>;

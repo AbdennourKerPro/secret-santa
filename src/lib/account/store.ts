@@ -5,8 +5,10 @@ import { hashToken, newToken } from "@/lib/tokens";
 import { ACCOUNT_TOKEN, safeReturn } from "./config";
 
 export const SESSION_AGE = 30 * 24 * 60 * 60;
-export const LINK_AGE = { activate: 24 * 60 * 60_000, reset: 30 * 60_000 };
-export type Purpose = keyof typeof LINK_AGE;
+export type Purpose = "activate" | "reset";
+export const LINK_AGE: Record<Purpose, number> = { activate: 24 * 60 * 60_000, reset: 30 * 60_000 };
+/** Longer than for a link someone just asked for: an invitation may wait in a mailbox. */
+export const INVITATION_AGE = 7 * 24 * 60 * 60_000;
 
 export async function lockEmail(tx: Transaction, email: string) {
   await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${email}, 0))`);

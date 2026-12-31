@@ -4,12 +4,13 @@ import { redirect } from "next/navigation";
 import { participant, santa } from "@/db";
 import { inTransaction } from "@/db/transaction";
 import { accountHomeEnabled, organizerPath } from "@/lib/account/config";
+import { allowDaily, DAILY } from "@/lib/account/rate-limit";
 import { currentAccount } from "@/lib/account/session";
 import { appUrl, organizerMail, sendMail } from "@/lib/mail";
 import { hashToken, newToken } from "@/lib/tokens";
 import { createSantaSchema, fieldErrors, type FieldErrors } from "@/lib/validation";
 
-export type CreateState = { errors?: FieldErrors; values?: Record<string, string> };
+export type CreateState = { error?: string; errors?: FieldErrors; values?: Record<string, string> };
 
 export async function createSanta(_prev: CreateState, formData: FormData): Promise<CreateState> {
   const owner = await currentAccount();
@@ -21,6 +22,10 @@ export async function createSanta(_prev: CreateState, formData: FormData): Promi
   const parsed = createSantaSchema.safeParse({ ...raw, organizerPlays: formData.get("organizerPlays") === "on" });
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values: raw };
   const d = parsed.data;
+
+  if (!await allowDaily("event", owner?.id ?? d.organizerEmail)) {
+    return { error: `Tu as déjà créé ${DAILY.event} Secret Santa aujourd’hui. Réessaie demain.`, values: raw };
+  }
 
   const token = newToken();
   const created = await inTransaction(async (tx) => {

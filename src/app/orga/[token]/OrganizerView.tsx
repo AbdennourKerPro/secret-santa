@@ -7,7 +7,7 @@ import { SantaList } from "@/components/scenes/SantaList";
 import { formatDate } from "@/lib/mail";
 import { participantsOf } from "@/lib/queries";
 import { MAX_PARTICIPANTS } from "@/lib/validation";
-import { AddParticipantForm, DrawButton, ReminderButton } from "./Controls";
+import { AddParticipantForm, DrawButton, ReminderButton, ResendAllButton } from "./Controls";
 import { removeParticipant } from "./actions";
 import { EditEvent } from "./EditEvent";
 import { Remember } from "./Remember";
@@ -94,7 +94,10 @@ async function Dashboard({ credential }: { credential: Promise<EventAccess> }) {
           <div className="rounded-3xl border border-or-pale/20 bg-white/5 p-6 text-center">
             <p className="font-script text-3xl text-or">Le tirage est fait !</p>
             {unsent > 0 ? (
-              <p role="alert" className="mt-2 font-semibold text-[#ffb3bd]">{unsent} e-mail(s) n&rsquo;ont pas pu partir : utilise le bouton « Renvoyer » sur les lignes concernées.</p>
+              <>
+                <p role="alert" className="mt-2 font-semibold text-[#ffb3bd]">{unsent} e-mail(s) n&rsquo;ont pas pu partir.</p>
+                <ResendAllButton access={access} count={unsent} />
+              </>
             ) : (
               <p role="status" className="mt-2 text-neige">Chaque participant a reçu son e-mail.</p>
             )}

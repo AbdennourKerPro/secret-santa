@@ -61,7 +61,7 @@ export function LoginForm({ next }: { next: string }) {
   </AccountForm>;
 }
 
-export function RequestForm({ mode }: { mode: "activate" | "reset" | "create" }) {
+export function RequestForm({ mode }: { mode: "create" | "reset" }) {
   return <AccountForm action={requestLink.bind(null, mode)} label="Recevoir un lien">
     {() => <Email />}
   </AccountForm>;

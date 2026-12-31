@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Field, inputClass, SubmitButton } from "@/components/Field";
+import { Field, inputClass, Notice, SubmitButton } from "@/components/Field";
 import { createSanta, type CreateState } from "./actions";
 
 export function CreateForm({ verifiedEmail }: { verifiedEmail?: string }) {
@@ -34,6 +34,7 @@ export function CreateForm({ verifiedEmail }: { verifiedEmail?: string }) {
         <input type="checkbox" name="organizerPlays" defaultChecked className="h-5 w-5 accent-[var(--or)]" />
         Je participe aussi au tirage
       </label>
+      {state.error && <Notice kind="error">{state.error}</Notice>}
       <div><SubmitButton pending={pending} className="w-full sm:w-auto">Créer mon Secret Santa</SubmitButton></div>
     </form>
   );
