@@ -30,10 +30,18 @@ export function Santa({ pose = "wave", glasses = false }: { pose?: "wave" | "hol
       <rect x={-6} y={-39} width={12} height={10} rx={2} fill="none" stroke="#d4a64a" strokeWidth={2.5} />
       {/* right arm, waving */}
       {pose === "wave" && (
-        <g className="santa-wave">
-          <path d="M21 -46 Q34 -54 40 -68" stroke="#c41e3a" strokeWidth={10} strokeLinecap="round" fill="none" />
-          <circle cx={41} cy={-71} r={5.5} fill={INK} />
-        </g>
+        <>
+          {/* The upper arm stays on the shoulder. The forearm is drawn straight up from the elbow (0,0), so the
+              bottom centre of its box is the elbow: that is the point it turns around. */}
+          <path d="M19 -44 Q27 -44 34 -50" stroke="#c41e3a" strokeWidth={10} strokeLinecap="round" fill="none" />
+          <g transform="translate(34 -50) rotate(10)">
+            <g className="santa-wave">
+              <path d="M0 0 V-14" stroke="#c41e3a" strokeWidth={10} strokeLinecap="round" fill="none" />
+              <circle cx={0} cy={-22} r={5.5} fill={INK} />
+              <rect x={-6} y={-19} width={12} height={5} rx={2.5} fill="#fff" />
+            </g>
+          </g>
+        </>
       )}
       {/* beard + face */}
       <path d="M-17 -62 Q-20 -38 0 -32 Q20 -38 17 -62 Z" fill="#fff" />
