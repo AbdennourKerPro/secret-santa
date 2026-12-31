@@ -9,7 +9,7 @@ import { Frame } from "@/components/Frame";
 import { SnowGlobe } from "@/components/SnowGlobe";
 
 export default function Home() {
-  if (accountHomeEnabled()) return <Suspense fallback={<Frame glow="center" home={false}><div className="flex-1" /></Frame>}><AccountHome /></Suspense>;
+  if (accountHomeEnabled()) return <Suspense fallback={<Frame home={false}><div className="flex-1" /></Frame>}><AccountHome /></Suspense>;
   return <LegacyHome />;
 }
 
@@ -20,7 +20,7 @@ async function AccountHome() {
 
 function LegacyHome() {
   return (
-    <Frame glow="center">
+    <Frame>
       <main className="relative flex flex-1 flex-col items-center px-4 pb-8">
         <h1
           className="pointer-events-none select-none text-center font-serif font-medium italic leading-[0.85] tracking-tight text-rouge [font-size:clamp(4.4rem,19vw,11rem)]"

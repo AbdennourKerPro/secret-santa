@@ -1,7 +1,7 @@
 import { and, eq, or, sql } from "drizzle-orm";
 import { ChevronDown, Plus } from "lucide-react";
 import { ButtonLink, buttonClass } from "@/components/Buttons";
-import { panelClass } from "@/components/Frame";
+import { panelClass, surfaceClass } from "@/components/Frame";
 import { db, participant, santa } from "@/db";
 import { giftPath, organizerPath } from "@/lib/account/config";
 import { formatDate } from "@/lib/mail";
@@ -53,19 +53,18 @@ function UpcomingEvent({ event, organizes, main }: { event: Event; organizes: bo
   const step = nextStep(event, organizes);
   const organize = organizerPath(event.id);
   return (
-    <li className={panelClass}>
-      <div className="flex items-center gap-4">
+    <li className={`${surfaceClass} p-4`}>
+      <div className="flex items-start gap-4">
         <Day date={event.date} />
         <div className="min-w-0">
-          <h2 className="break-words text-[1.375rem] leading-tight text-encre">{event.name}</h2>
-          {organizes && <p className="mt-1 text-sm text-ambre">Tu l’organises</p>}
+          <h2 className="break-words text-xl leading-tight text-encre">{event.name}</h2>
+          <p className="mt-1 text-[0.9375rem] leading-snug text-encre-douce">{step.status}</p>
         </div>
       </div>
-      <p className="mt-4 text-encre-douce">{step.status}</p>
       {(step.href || organizes) && (
-        <div className="mt-5 flex flex-wrap gap-3">
-          {step.href && <ButtonLink href={step.href} variant={main ? "primary" : "secondary"} className="flex-1 whitespace-nowrap sm:flex-none">{step.label}</ButtonLink>}
-          {organizes && step.href !== organize && <ButtonLink href={organize} variant="quiet">Organiser</ButtonLink>}
+        <div className="mt-3.5 flex flex-wrap gap-2.5">
+          {step.href && <ButtonLink href={step.href} variant={main ? "primary" : "secondary"} size="sm" className="flex-1 whitespace-nowrap sm:flex-none">{step.label}</ButtonLink>}
+          {organizes && step.href !== organize && <ButtonLink href={organize} variant="quiet" size="sm">Organiser</ButtonLink>}
         </div>
       )}
     </li>
@@ -82,10 +81,10 @@ export async function AccountEvents({ owner }: { owner: { id: string; email: str
 
   return <>
     {upcoming.length ? <>
-      <ul className="grid gap-4">
+      <ul className="grid gap-3">
         {upcoming.map((event) => <UpcomingEvent key={event.id} event={event} organizes={event.organizerId === owner.id} main={event === main} />)}
       </ul>
-      <ButtonLink href="/nouveau" variant="secondary" className="mt-6 w-full sm:w-auto">{create}</ButtonLink>
+      <ButtonLink href="/nouveau" variant="secondary" className="mt-4 w-full sm:w-auto">{create}</ButtonLink>
     </> : (
       <div className={`${panelClass} text-center sm:text-left`}>
         <h2 className="text-2xl leading-tight text-encre">Aucun événement à venir</h2>
@@ -95,7 +94,7 @@ export async function AccountEvents({ owner }: { owner: { id: string; email: str
     )}
 
     {past.length > 0 && (
-      <details className="group mt-10">
+      <details className="group mt-4">
         <summary className={buttonClass({ variant: "quiet", size: "sm", className: "cursor-pointer list-none [&::-webkit-details-marker]:hidden" })}>
           Événements passés ({past.length})
           <ChevronDown size={17} className="transition-transform group-open:rotate-180" aria-hidden="true" />

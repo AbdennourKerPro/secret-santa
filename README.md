@@ -24,7 +24,7 @@ Pour que personne n’utilise le site pour envoyer des e-mails en masse, chaque 
 
 ## Appli et notifications
 
-Le site s’installe sur l’écran d’accueil. Une fois connecté, on active les notifications depuis « Mes Secret Santa ». Sur iPhone (iOS 16.4 ou plus), il faut d’abord installer l’appli depuis Safari.
+Le site s’installe sur l’écran d’accueil. Une fois connecté, on active les notifications depuis « Mon compte ». Sur iPhone (iOS 16.4 ou plus), il faut d’abord installer l’appli depuis Safari.
 
 Une notification part à chaque message et au moment du tirage. Elle ne contient ni nom ni message. L’e-mail du tirage part toujours. Celui d’un message ne part que si aucune notification n’a pu être envoyée, au plus une fois par jour dans chaque sens. La première réaction à un message reçu envoie aussi une notification à son auteur, jamais d’e-mail. L’abonnement est lié à la session : la déconnexion arrête les notifications sur l’appareil.
 

@@ -24,7 +24,7 @@ export function Welcome() {
 
   return (
     <Frame home={false}>
-      <main className="mx-auto -mt-10 flex w-full max-w-md flex-1 flex-col items-center justify-center px-6 pb-10 text-center short:mt-0 short:max-w-3xl short:flex-row short:gap-8 short:pb-4 short:text-left">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-6 py-6 text-center short:max-w-3xl short:flex-row short:gap-8 short:py-3 short:text-left">
         <div className="welcome-globe short:shrink-0">
           <button type="button" onClick={() => setShakes(shakes + 1)} aria-label="Secouer la boule à neige"
             className="block rounded-full outline-offset-8 [-webkit-tap-highlight-color:transparent]">

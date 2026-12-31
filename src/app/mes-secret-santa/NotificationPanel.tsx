@@ -139,7 +139,7 @@ export function NotificationPanel({ ownerId, publicKey, compact = false }: { own
 
       {status === "off" && <>
         <p className="mt-2 text-encre-douce">Tu es aussi prévenu au moment du tirage. Rien de secret ne s’affiche : ni nom, ni message.</p>
-        <button type="button" disabled={busy} className={buttonClass({ variant: "secondary", className: "mt-5 w-full sm:w-auto" })}
+        <button type="button" disabled={busy} className={buttonClass({ variant: "secondary", className: "mt-4 w-full sm:w-auto" })}
           onClick={() => run(() => subscribe(publicKey, ownerId), "L’activation n’a pas marché. Réessaie dans un instant.")}>
           {busy ? "Un instant…" : "Activer les notifications"}
         </button>

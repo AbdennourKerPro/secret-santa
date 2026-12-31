@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Gift } from "lucide-react";
+import { KeyboardFit } from "./KeyboardFit";
 import { SleighSky } from "./scenes/SleighSky";
 
 // The sky: icy at the top, white by the time the content starts. Fixed lengths, so a long page does not stretch it.
@@ -18,23 +19,32 @@ export function HomeLink() {
   );
 }
 
-/** Dark frame shared by every page, with the gift button home and the sleigh crossing the sky. */
-export function Frame({ children, home = true }: { children: React.ReactNode; glow?: "top" | "center"; home?: boolean }) {
+/**
+ * Frame shared by every page. It fills the screen and never moves: the header stays at the top, the participant's menu
+ * at the bottom, and only what lies between them scrolls, when it does not fit.
+ */
+export function Frame({ children, home = true }: { children: React.ReactNode; home?: boolean }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-fond text-encre-douce">
-      <div className={`${CARD} overflow-hidden pt-[env(safe-area-inset-top)] ${SKY}`}>
+    <div data-screen data-page className="fixed inset-x-0 bottom-0 top-[var(--vv-top,0px)] flex h-[var(--vv-height,auto)] flex-col bg-fond text-encre-douce">
+      <KeyboardFit />
+      <div className={`${CARD} min-h-0 overflow-clip pt-[env(safe-area-inset-top)] ${SKY}`}>
         <SleighSky />
-        <header className="relative z-10 flex h-[4.75rem] shrink-0 items-center gap-3 px-4 sm:px-7">
-          {home && <><HomeLink /><span className="font-serif text-[1.375rem] font-medium italic text-rouge" aria-hidden="true">Secret Santa</span></>}
-        </header>
-        <div className="relative z-10 flex flex-1 flex-col">{children}</div>
+        {home && (
+          <header data-page-header className="relative z-10 flex h-[4.75rem] shrink-0 items-center gap-3 px-4 sm:px-7 short:h-[3.25rem]">
+            <HomeLink />
+            <span className="font-serif text-[1.375rem] font-medium italic text-rouge" aria-hidden="true">Secret Santa</span>
+          </header>
+        )}
+        <div data-scroll className="relative z-10 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+          <div className="flex min-h-full flex-col">{children}</div>
+        </div>
       </div>
     </div>
   );
 }
 
 /**
- * Same look, but locked to the visible screen: its content scrolls inside, the page does not.
+ * Same look for a conversation, which decides itself what scrolls between its header and its message field.
  * It hangs from the bottom edge exactly like the menu (bottom: 0, same safe area) instead of using 100dvh: on iPhone
  * the two can disagree once the keyboard has closed, which slid the message field under the menu.
  * overflow-clip, unlike overflow-hidden, cannot be scrolled by the browser when a field gets the focus.
@@ -51,13 +61,12 @@ export function ScreenFrame({ children }: { children: React.ReactNode }) {
 export function PageTitle({ children, lead }: { children: React.ReactNode; lead?: React.ReactNode }) {
   return (
     <div>
-      <h1 className="text-balance break-words text-[2rem] leading-[1.15] text-encre sm:text-[2.5rem]">{children}</h1>
-      {lead && <p className="mt-3 max-w-prose text-encre-douce">{lead}</p>}
+      <h1 className="text-balance break-words text-[1.75rem] leading-[1.15] text-encre sm:text-[2.25rem]">{children}</h1>
+      {lead && <p className="mt-2 max-w-prose text-encre-douce">{lead}</p>}
     </div>
   );
 }
 
-/** Groups what belongs together. Plain sections do without it. */
 /** A sheet of white paper lying on the snow. */
 export const surfaceClass = "rounded-[28px] bg-white shadow-[0_1px_2px_rgba(31,36,51,0.05),0_18px_40px_-26px_rgba(31,36,51,0.3)]";
-export const panelClass = `${surfaceClass} p-6`;
+export const panelClass = `${surfaceClass} p-5`;

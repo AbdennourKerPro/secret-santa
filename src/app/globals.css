@@ -32,7 +32,8 @@ html {
   color-scheme: light;
   background: var(--fond);
   -webkit-text-size-adjust: 100%;
-  /* Room taken by the participant's bottom menu (ScreenFrame repeats these values). */
+  overscroll-behavior: none;
+  /* Room taken by the participant's bottom menu, when there is one (ScreenFrame repeats these values). */
   --nav-space: calc(4.25rem + env(safe-area-inset-bottom));
 }
 @media (min-width: 640px) {
@@ -40,11 +41,21 @@ html {
 }
 @media (max-height: 30rem) {
   html { --nav-space: calc(3rem + env(safe-area-inset-bottom)); }
-  html:has([data-screen]) [data-snow-toggle] { top: calc(env(safe-area-inset-top) + 0.25rem); right: calc(env(safe-area-inset-right) + 0.5rem); }
+  html:has([data-screen]) [data-snow-toggle] { top: calc(var(--vv-top, 0px) + env(safe-area-inset-top) + 0.25rem); right: calc(env(safe-area-inset-right) + 0.5rem); }
   /* Sideways, the keyboard leaves room for the field and a message or two: the header steps aside. */
-  html[data-keyboard] [data-chat-header], html[data-keyboard]:has([data-screen]) [data-snow-toggle] { display: none; }
+  html[data-keyboard] :is([data-chat-header], [data-page-header]), html[data-keyboard]:has([data-screen]) [data-snow-toggle] { display: none; }
   /* Safari's own bars can leave barely one line: give up the space around the field first. */
   html[data-keyboard] [data-composer] { padding-block: clamp(0px, calc((var(--vv-height, 100dvh) - 6rem) / 4), 0.375rem); }
+}
+html:has([data-bottom-nav]) [data-page] { padding-bottom: var(--nav-space); }
+/* The part of a page that scrolls fades at both ends, instead of being cut by the header and the menu. */
+[data-scroll] {
+  mask-image: linear-gradient(to bottom, transparent, #000 0.5rem, #000 calc(100% - 1rem), transparent);
+  scroll-padding-block: 1.5rem;
+}
+/* While typing, leave room under the field for the button that comes next. */
+@media (min-height: 30.01rem) {
+  html[data-keyboard] [data-scroll] { scroll-padding-bottom: 6rem; }
 }
 /* Set by useVisibleHeight while the phone's keyboard is open: the menu makes room for the message field. */
 html[data-keyboard] [data-screen] { padding-bottom: 0; }

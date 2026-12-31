@@ -17,9 +17,9 @@ type Search = Promise<{ supprime?: string | string[] }>;
 export default function MySantas({ searchParams }: { searchParams: Search }) {
   return (
     <Frame>
-      <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pb-16 pt-6">
+      <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pb-8 pt-3">
         <PageTitle>Mes Secret Santa</PageTitle>
-        <div className="mt-8">
+        <div className="mt-5">
           <Suspense fallback={null}><Deleted searchParams={searchParams} /></Suspense>
           <Suspense fallback={<p className="text-encre-douce">Chargement…</p>}><Events /></Suspense>
         </div>

@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { HomeLink } from "@/components/Frame";
-import { useVisibleHeight } from "./useVisibleHeight";
+import { useVisibleHeight } from "@/components/useVisibleHeight";
 
 const onHash = (update: () => void) => {
   window.addEventListener("hashchange", update);

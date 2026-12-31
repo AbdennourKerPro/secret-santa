@@ -42,7 +42,7 @@ export function Reveal({ access, base, initialReceiver, gone }: { access: EventA
   };
 
   return (
-    <div className={`flex w-full flex-col items-center justify-center text-center py-8 ${animated ? "min-h-[360px]" : ""}`}>
+    <div className={`flex w-full flex-col items-center justify-center text-center ${animated ? "min-h-[min(360px,50dvh)] pt-8" : ""}`}>
       <AnimatePresence mode="wait">
         {!receiverName ? (
           <motion.button
@@ -80,14 +80,14 @@ export function Reveal({ access, base, initialReceiver, gone }: { access: EventA
             aria-live="polite"
           >
             <p className="text-lg text-encre-douce">Tu offres un cadeau à</p>
-            <p className="mt-1 break-words font-serif text-6xl font-medium italic leading-[0.95] tracking-[-0.02em] text-rouge sm:text-8xl">{receiverName}</p>
-            <div className="mt-4 flex items-end justify-center gap-2" aria-hidden="true">
+            <p className="mt-1 break-words font-serif text-[clamp(2.75rem,8.5dvh,3.75rem)] font-medium italic leading-[0.95] tracking-[-0.02em] text-rouge sm:text-8xl">{receiverName}</p>
+            <div className="mt-4 flex items-end [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:[zoom:0.65] short:hidden justify-center gap-2" aria-hidden="true">
               <MascotIcon kind="reindeer" size={64} />
               <MascotIcon kind="santa" size={84} />
               <MascotIcon kind="elf" size={64} />
             </div>
-            <p className="mx-auto mt-3 max-w-sm text-balance text-encre-douce">{gone ? "Cette personne ne participe plus. Vois avec l’organisateur ce que devient ton cadeau." : "Chut, c’est un secret !"}</p>
-            <div className="mt-7 grid gap-3 sm:flex sm:justify-center">
+            <p className={`mx-auto mt-2 max-w-sm text-balance text-encre-douce ${gone ? "" : "[@media(max-height:700px)]:hidden"}`}>{gone ? "Cette personne ne participe plus. Vois avec l’organisateur ce que devient ton cadeau." : "Chut, c’est un secret !"}</p>
+            <div className="mt-5 grid gap-2.5 sm:flex short:mt-3 sm:justify-center">
               {!gone && <ButtonLink href={`${base}/tire-au-sort`} className="[overflow-wrap:anywhere]">Écrire à {receiverName}</ButtonLink>}
               <ButtonLink href={`${base}/pere-noel#liste`} variant="secondary">Remplir ma liste</ButtonLink>
             </div>

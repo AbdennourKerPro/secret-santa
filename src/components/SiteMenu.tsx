@@ -10,7 +10,7 @@ import { useSnow } from "./SnowProvider";
 const row = "flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 text-left text-encre transition-colors hover:bg-encre/[0.06]";
 const icon = { size: 20, strokeWidth: 1.6, className: "shrink-0 text-rouge", "aria-hidden": true } as const;
 
-const corner = "absolute right-4 top-[calc(env(safe-area-inset-top)+1rem)] z-20 sm:right-7";
+const corner = "absolute right-4 top-[calc(var(--vv-top,0px)+env(safe-area-inset-top)+1rem)] z-20 sm:right-7";
 const trigger = "ml-auto flex h-11 w-11 items-center justify-center rounded-full text-encre-douce transition-colors hover:bg-encre/[0.09]";
 
 /** Holds the menu's place while the session is being read, so the button does not pop in. */
