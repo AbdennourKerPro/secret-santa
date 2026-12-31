@@ -41,9 +41,9 @@ const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "aoû
 function Day({ date }: { date: string }) {
   const [, month, day] = date.split("-").map(Number);
   return (
-    <p className="flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-black/25 text-or-pale ring-1 ring-inset ring-or-pale/15">
+    <p className="flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-rouge/[0.07] text-rouge">
       <span className="sr-only">{formatDate(date)}</span>
-      <span aria-hidden="true" className="font-display text-[1.75rem] leading-none text-neige">{day}</span>
+      <span aria-hidden="true" className="font-serif text-[1.625rem] font-semibold leading-none">{day}</span>
       <span aria-hidden="true" className="mt-1 text-xs">{MONTHS[month - 1]}</span>
     </p>
   );
@@ -57,11 +57,11 @@ function UpcomingEvent({ event, organizes, main }: { event: Event; organizes: bo
       <div className="flex items-center gap-4">
         <Day date={event.date} />
         <div className="min-w-0">
-          <h2 className="break-words text-[1.375rem] leading-tight text-neige">{event.name}</h2>
-          {organizes && <p className="mt-1 text-sm text-or">Tu l’organises</p>}
+          <h2 className="break-words text-[1.375rem] leading-tight text-encre">{event.name}</h2>
+          {organizes && <p className="mt-1 text-sm text-ambre">Tu l’organises</p>}
         </div>
       </div>
-      <p className="mt-4 text-or-pale/90">{step.status}</p>
+      <p className="mt-4 text-encre-douce">{step.status}</p>
       {(step.href || organizes) && (
         <div className="mt-5 flex flex-wrap gap-3">
           {step.href && <ButtonLink href={step.href} variant={main ? "primary" : "secondary"} className="flex-1 whitespace-nowrap sm:flex-none">{step.label}</ButtonLink>}
@@ -88,8 +88,8 @@ export async function AccountEvents({ owner }: { owner: { id: string; email: str
       <ButtonLink href="/nouveau" variant="secondary" className="mt-6 w-full sm:w-auto">{create}</ButtonLink>
     </> : (
       <div className={`${panelClass} text-center sm:text-left`}>
-        <h2 className="text-2xl leading-tight text-neige">Aucun événement à venir</h2>
-        <p className="mt-3 text-or-pale/90">Organise le tien en deux minutes. Si quelqu’un t’invite avec l’adresse {owner.email}, son événement apparaîtra ici.</p>
+        <h2 className="text-2xl leading-tight text-encre">Aucun événement à venir</h2>
+        <p className="mt-3 text-encre-douce">Organise le tien en deux minutes. Si quelqu’un t’invite avec l’adresse {owner.email}, son événement apparaîtra ici.</p>
         <ButtonLink href="/nouveau" className="mt-6 w-full sm:w-auto">{create}</ButtonLink>
       </div>
     )}
@@ -100,12 +100,12 @@ export async function AccountEvents({ owner }: { owner: { id: string; email: str
           Événements passés ({past.length})
           <ChevronDown size={17} className="transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
-        <ul className="mt-3 divide-y divide-or-pale/15">
+        <ul className="mt-3 divide-y divide-encre/10">
           {past.map((event) => (
             <li key={event.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4">
               <div className="min-w-0 max-w-full">
-                <p className="truncate font-semibold text-or-pale">{event.name}</p>
-                <p className="mt-0.5 text-sm text-or-pale/75">{formatDate(event.date)}</p>
+                <p className="truncate font-semibold text-encre-douce">{event.name}</p>
+                <p className="mt-0.5 text-sm text-encre-douce">{formatDate(event.date)}</p>
               </div>
               <div className="flex gap-2">
                 {event.playerId && event.drawnAt && <ButtonLink href={giftPath(event.id)} variant="quiet" size="sm">Revoir</ButtonLink>}

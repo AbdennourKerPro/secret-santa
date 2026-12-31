@@ -12,7 +12,7 @@ export function CreateForm({ verifiedEmail }: { verifiedEmail?: string }) {
   return (
     <form action={action} className="grid gap-10" noValidate>
       <fieldset className="grid gap-5">
-        <legend className="mb-5 font-serif text-xl font-semibold text-neige">L’événement</legend>
+        <legend className="mb-5 font-serif text-xl font-semibold text-encre">L’événement</legend>
         <Field label="Nom" name="name" errors={e.name}>
           <input id="name" name="name" defaultValue={v.name} maxLength={80} required placeholder="Noël en famille" className={inputClass} aria-invalid={!!e.name} />
         </Field>
@@ -30,7 +30,7 @@ export function CreateForm({ verifiedEmail }: { verifiedEmail?: string }) {
       </fieldset>
 
       <fieldset className="grid gap-5">
-        <legend className="mb-5 font-serif text-xl font-semibold text-neige">Toi</legend>
+        <legend className="mb-5 font-serif text-xl font-semibold text-encre">Toi</legend>
         <Field label="Prénom" name="organizerName" errors={e.organizerName} hint="Les participants le verront dans leur invitation.">
           <input id="organizerName" name="organizerName" defaultValue={v.organizerName} maxLength={60} required autoComplete="given-name" className={inputClass} aria-invalid={!!e.organizerName} />
         </Field>
@@ -39,8 +39,8 @@ export function CreateForm({ verifiedEmail }: { verifiedEmail?: string }) {
             <input id="organizerEmail" name="organizerEmail" type="email" defaultValue={v.organizerEmail} maxLength={200} required autoComplete="email" className={inputClass} aria-invalid={!!e.organizerEmail} />
           </Field>
         )}
-        <label className="flex min-h-[3.25rem] cursor-pointer items-center gap-3 rounded-2xl bg-white/[0.06] px-4 text-neige transition-colors hover:bg-white/10">
-          <input type="checkbox" name="organizerPlays" defaultChecked className="h-5 w-5 shrink-0 accent-[var(--or)]" />
+        <label className="flex min-h-[3.25rem] cursor-pointer items-center gap-3 rounded-2xl bg-encre/[0.04] px-4 text-encre transition-colors hover:bg-encre/[0.06]">
+          <input type="checkbox" name="organizerPlays" defaultChecked className="h-5 w-5 shrink-0 accent-[var(--rouge-noel)]" />
           Je participe aussi au tirage
         </label>
       </fieldset>

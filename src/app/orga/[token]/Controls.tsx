@@ -88,7 +88,7 @@ export function ReminderButton({ access, participantId, name, failed }: { access
           : <BellRing size={16} strokeWidth={1.75} aria-hidden="true" />}
         <span>{pending ? "Envoi…" : sent ? "Envoyé" : error ? "Réessayer" : label}</span>
       </button>
-      <p aria-live="polite" className={`basis-full pl-14 text-sm empty:hidden ${error ? "font-semibold text-[#ffb3bd]" : "text-or"}`}>
+      <p aria-live="polite" className={`basis-full pl-14 text-sm empty:hidden ${error ? "font-semibold text-rouge-profond" : "text-ambre"}`}>
         {pending ? null : state.message && (sent ? `${state.message} à ${name}.` : state.message)}
       </p>
     </form>

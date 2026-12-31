@@ -36,7 +36,7 @@ export function EditForm({ access, name, exchangeDate, budget, message, drawn, o
       <Field label="Message pour les participants" name="edit-message" errors={e.message}>
         <textarea id="edit-message" name="message" defaultValue={v.message ?? message} maxLength={500} rows={3} className={areaClass} />
       </Field>
-      {drawn && <p className="text-sm text-or-pale/80">Les participants verront les nouvelles infos sur leur page. Les e-mails déjà envoyés ne changent pas : préviens-les si la date ou le budget bouge.</p>}
+      {drawn && <p className="text-sm text-encre-douce">Les participants verront les nouvelles infos sur leur page. Les e-mails déjà envoyés ne changent pas : préviens-les si la date ou le budget bouge.</p>}
       {state.error && <Notice kind="error">{state.error}</Notice>}
       <div className="flex flex-wrap gap-3">
         <SubmitButton pending={pending}>Enregistrer</SubmitButton>

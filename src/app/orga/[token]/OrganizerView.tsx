@@ -17,7 +17,7 @@ import { Remember } from "./Remember";
 export function OrganizerPage({ credential }: { credential: Promise<EventAccess> }) {
   return (
     <Frame>
-      <Suspense fallback={<p className="px-5 pt-6 text-or-pale/80 sm:px-8">Chargement…</p>}>
+      <Suspense fallback={<p className="px-5 pt-6 text-encre-douce sm:px-8">Chargement…</p>}>
         <Dashboard credential={credential} />
       </Suspense>
     </Frame>
@@ -27,9 +27,9 @@ export function OrganizerPage({ credential }: { credential: Promise<EventAccess>
 function Status({ p, drawn }: { p: { emailSentAt: Date | null; openedAt: Date | null }; drawn: boolean }) {
   const base = "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold";
   if (!drawn) return null;
-  if (p.openedAt) return <span className={`${base} bg-or/15 text-or`}><Eye size={14} aria-hidden="true" />A ouvert son cadeau</span>;
-  if (p.emailSentAt) return <span className={`${base} bg-white/10 text-or-pale`}><Check size={14} aria-hidden="true" />E-mail envoyé</span>;
-  return <span className={`${base} bg-[#ffb3bd]/15 text-[#ffb3bd]`}><Mail size={14} aria-hidden="true" />Envoi échoué</span>;
+  if (p.openedAt) return <span className={`${base} bg-or/15 text-ambre`}><Eye size={14} aria-hidden="true" />A ouvert son cadeau</span>;
+  if (p.emailSentAt) return <span className={`${base} bg-encre/[0.06] text-encre-douce`}><Check size={14} aria-hidden="true" />E-mail envoyé</span>;
+  return <span className={`${base} bg-rouge/10 text-rouge-profond`}><Mail size={14} aria-hidden="true" />Envoi échoué</span>;
 }
 
 /** What the organizer should do now, always at the top. */
@@ -58,7 +58,7 @@ function NextStep({ access, people, drawn }: { access: EventAccess; people: { em
   return (
     <Step title={opened === people.length ? "Tout le monde a ouvert son cadeau" : "Le tirage est fait"}>
       {opened < people.length && <p>{opened === 0 ? "Chacun a reçu son e-mail. Personne n’a encore ouvert son cadeau." : `${opened} sur ${people.length} ${opened > 1 ? "ont ouvert leur" : "a ouvert son"} cadeau. Tu peux envoyer un rappel aux autres.`}</p>}
-      <p className="text-sm text-or-pale/80">Les attributions restent secrètes, même pour toi.</p>
+      <p className="text-sm text-encre-douce">Les attributions restent secrètes, même pour toi.</p>
     </Step>
   );
 }
@@ -66,7 +66,7 @@ function NextStep({ access, people, drawn }: { access: EventAccess; people: { em
 function Step({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby="etape" className={`${panelClass} mt-8 grid gap-3`}>
-      <h2 id="etape" className="text-balance text-2xl leading-tight text-neige">{title}</h2>
+      <h2 id="etape" className="text-balance text-2xl leading-tight text-encre">{title}</h2>
       {children}
     </section>
   );
@@ -90,7 +90,7 @@ async function Dashboard({ credential }: { credential: Promise<EventAccess> }) {
           drawn={drawn} past={isPast(s.exchangeDate)} others={others}>
           <PageTitle>{s.name}</PageTitle>
         </EventOptions>
-        <ul className="mt-4 grid gap-2 text-or-pale/85">
+        <ul className="mt-4 grid gap-2 text-encre-douce">
           <li className="flex items-center gap-2.5"><CalendarDays size={18} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />{formatDate(s.exchangeDate)}</li>
           <li className="flex items-center gap-2.5"><Wallet size={18} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />{s.budget} {s.currency} par cadeau</li>
         </ul>
@@ -100,30 +100,30 @@ async function Dashboard({ credential }: { credential: Promise<EventAccess> }) {
 
       <div className="min-w-0">
       <section aria-labelledby="participants">
-        <h2 id="participants" className="flex items-center gap-3 text-2xl text-neige">
+        <h2 id="participants" className="flex items-center gap-3 text-2xl text-encre">
           Participants
-          <span className="rounded-full bg-white/10 px-3 py-0.5 font-sans text-base font-semibold text-or-pale">{people.length}</span>
+          <span className="rounded-full bg-encre/[0.06] px-3 py-0.5 font-sans text-base font-semibold text-encre-douce">{people.length}</span>
         </h2>
         {!drawn && people.length < MAX_PARTICIPANTS && (
           <div className="mt-5"><AddParticipantForm access={access} main={people.length < MIN_PARTICIPANTS} /></div>
         )}
         {people.length > 0 && (
-          <ul className="mt-5 divide-y divide-or-pale/15">
+          <ul className="mt-5 divide-y divide-encre/10">
             {people.map((p, i) => (
               <li key={p.id} className="flex flex-wrap items-center gap-3 py-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-rouge-profond/70">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-rouge/10">
                   <MascotIcon kind={(["santa", "reindeer", "elf"] as const)[i % 3]} size={34} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-neige">{p.name}</p>
-                  <p className="truncate text-sm text-or-pale/75">{isGone(p) ? "Cette personne ne participe plus." : p.email}</p>
+                  <p className="truncate font-semibold text-encre">{p.name}</p>
+                  <p className="truncate text-sm text-encre-douce">{isGone(p) ? "Cette personne ne participe plus." : p.email}</p>
                   {drawn && !isGone(p) && <div className="mt-2"><Status p={p} drawn={drawn} /></div>}
                 </div>
                 {drawn ? !isGone(p) && (
                   <ReminderButton access={access} participantId={p.id} name={p.name} failed={!p.emailSentAt} />
                 ) : (
                   <form action={removeParticipant.bind(null, access, p.id)}>
-                    <button aria-label={`Retirer ${p.name}`} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.06] text-or-pale transition-colors hover:bg-white/[0.13] hover:text-neige">
+                    <button aria-label={`Retirer ${p.name}`} className="flex h-11 w-11 items-center justify-center rounded-full bg-encre/[0.04] text-encre-douce transition-colors hover:bg-encre/[0.09] hover:text-encre">
                       <Trash2 size={18} strokeWidth={1.6} aria-hidden="true" />
                     </button>
                   </form>

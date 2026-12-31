@@ -10,7 +10,7 @@ export const metadata = { title: "Supprimer mon compte", robots: { index: false 
 export default function DeletePage() {
   return (
     <AccountPanel title="Supprimer mon compte" lead="Ton adresse, tes listes, tes messages et tes photos seront effacés. On ne pourra pas revenir en arrière.">
-      <Suspense fallback={<p className="text-or-pale/80">Chargement…</p>}><Consequences /></Suspense>
+      <Suspense fallback={<p className="text-encre-douce">Chargement…</p>}><Consequences /></Suspense>
     </AccountPanel>
   );
 }
@@ -37,9 +37,9 @@ async function Consequences() {
         <ul className="mb-8 grid gap-6">
           {effects.map(({ title, names, text }) => (
             <li key={title}>
-              <h2 className="text-xl leading-tight text-neige">{title}</h2>
-              <p className="mt-2 break-words font-semibold text-or-pale">{quoted(names)}</p>
-              <p className="mt-1 text-or-pale/85">{text}</p>
+              <h2 className="text-xl leading-tight text-encre">{title}</h2>
+              <p className="mt-2 break-words font-semibold text-encre-douce">{quoted(names)}</p>
+              <p className="mt-1 text-encre-douce">{text}</p>
             </li>
           ))}
         </ul>

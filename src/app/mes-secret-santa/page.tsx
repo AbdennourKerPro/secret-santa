@@ -21,7 +21,7 @@ export default function MySantas({ searchParams }: { searchParams: Search }) {
         <PageTitle>Mes Secret Santa</PageTitle>
         <div className="mt-8">
           <Suspense fallback={null}><Deleted searchParams={searchParams} /></Suspense>
-          <Suspense fallback={<p className="text-or-pale/80">Chargement…</p>}><Events /></Suspense>
+          <Suspense fallback={<p className="text-encre-douce">Chargement…</p>}><Events /></Suspense>
         </div>
       </main>
     </Frame>

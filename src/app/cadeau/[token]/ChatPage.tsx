@@ -32,11 +32,11 @@ export function ChatPage({ kicker, title, listLabel, messages, list }: {
         <div className="flex items-center gap-3 pr-14 short:min-w-0 short:flex-1 short:pr-0">
           <HomeLink />
           <div className="min-w-0">
-            <p className="text-sm text-or-pale/80 short:hidden">{kicker}</p>
-            <h1 className="truncate text-xl leading-tight text-neige sm:text-2xl short:text-lg">{title}</h1>
+            <p className="text-sm text-encre-douce short:hidden">{kicker}</p>
+            <h1 className="truncate text-xl leading-tight text-encre sm:text-2xl short:text-lg">{title}</h1>
           </div>
         </div>
-        <div role="tablist" aria-label="Contenu" className="mt-3 grid grid-cols-2 gap-1 rounded-full bg-black/25 p-1 short:mt-0 short:w-60 short:shrink-0">
+        <div role="tablist" aria-label="Contenu" className="mt-3 grid grid-cols-2 gap-1 rounded-full bg-encre/[0.06] p-1 short:mt-0 short:w-60 short:shrink-0">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -46,7 +46,7 @@ export function ChatPage({ kicker, title, listLabel, messages, list }: {
               aria-selected={tab === t.id}
               aria-controls={`panel-${t.id}`}
               onClick={() => setTab(t.id)}
-              className={`h-10 rounded-full text-sm font-semibold transition-colors short:h-9 ${tab === t.id ? "bg-white/15 text-neige" : "text-or-pale/80 hover:text-neige"}`}
+              className={`h-10 rounded-full text-sm font-semibold transition-colors short:h-9 ${tab === t.id ? "bg-encre/[0.09] text-encre" : "text-encre-douce hover:text-encre"}`}
             >
               {t.label}
             </button>

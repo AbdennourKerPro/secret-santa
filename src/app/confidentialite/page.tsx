@@ -10,7 +10,7 @@ export default function PrivacyPage() {
     <Frame>
       <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pb-16 pt-6">
         <PageTitle lead="Le site ne garde que ce qu’il faut pour organiser les échanges. Pas de publicité, pas de mesure d’audience, aucune donnée vendue.">Confidentialité</PageTitle>
-        <div className="mt-10 grid gap-10 text-or-pale/90 [&_strong]:text-neige">
+        <div className="mt-10 grid gap-10 text-encre-douce [&_strong]:text-encre">
           <Section title="Qui peut lire quoi">
             <p><strong>L’organisateur</strong> voit les prénoms et adresses des participants, et qui a ouvert son cadeau. Il ne voit ni le tirage, ni les listes, ni les messages.</p>
             <p><strong>Ton Père Noël secret</strong> voit ton prénom et ta liste. Vous vous lisez dans votre conversation, mais le site ne te dit jamais qui il est.</p>
@@ -18,7 +18,7 @@ export default function PrivacyPage() {
           </Section>
 
           <Section title="Ce que le site garde">
-            <ul className="grid list-disc gap-2 pl-5 marker:text-or">
+            <ul className="grid list-disc gap-2 pl-5 marker:text-ambre">
               <li>Ton prénom et ton adresse e-mail. Si tu as été invité, c’est l’organisateur qui les a saisis.</li>
               <li>Les événements où tu participes, ton tirage, ta liste, tes messages, tes photos et tes réactions. La position GPS des photos est retirée avant l’envoi.</li>
               <li>L’identifiant de notification de ton appareil, si tu actives les notifications.</li>
@@ -52,7 +52,7 @@ export default function PrivacyPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="grid gap-3 leading-relaxed">
-      <h2 className="text-2xl leading-tight text-neige">{title}</h2>
+      <h2 className="text-2xl leading-tight text-encre">{title}</h2>
       {children}
     </section>
   );

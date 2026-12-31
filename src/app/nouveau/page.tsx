@@ -16,7 +16,7 @@ export default function NewSanta() {
           <PageTitle lead="Commence par l’essentiel. Tu ajouteras les participants juste après.">Organiser un Secret Santa</PageTitle>
           <ElfWorkshop className="mt-10 hidden w-full max-w-[420px] lg:block" />
         </div>
-        <Suspense fallback={<p className="text-or-pale">Chargement…</p>}><OrganizerForm /></Suspense>
+        <Suspense fallback={<p className="text-encre-douce">Chargement…</p>}><OrganizerForm /></Suspense>
       </main>
     </Frame>
   );

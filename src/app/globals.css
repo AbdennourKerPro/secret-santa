@@ -4,35 +4,33 @@
 @custom-variant short (@media (max-height: 30rem));
 
 :root {
+  /* A snowy morning: an icy sky that fades into white, night-blue ink, and one Christmas red. */
   --rouge-noel: #c41e3a;
-  --rouge-profond: #8e1328;
-  --blanc-neige: #ffffff;
-  --creme: #fbf6ef;
+  --rouge-profond: #9c1129;
+  --fond: #f5f8fb;
+  --ciel: #dce9f3;
   --or: #d4a64a;
-  --or-pale: #f3e3c3;
-  --encre: #2a1a1f;
-  --encre-douce: #6b5a5e;
+  --ambre: #8f620f;
+  --encre: #1f2433;
+  --encre-douce: #586277;
 }
 
 @theme inline {
   --color-rouge: var(--rouge-noel);
   --color-rouge-profond: var(--rouge-profond);
-  --color-neige: var(--blanc-neige);
-  --color-creme: var(--creme);
+  --color-fond: var(--fond);
+  --color-ciel: var(--ciel);
   --color-or: var(--or);
-  --color-or-pale: var(--or-pale);
+  --color-ambre: var(--ambre);
   --color-encre: var(--encre);
   --color-encre-douce: var(--encre-douce);
   --font-sans: var(--font-inter);
   --font-serif: var(--font-fraunces);
-  --font-script: var(--font-christmas);
-  --font-display: var(--font-antonio);
-  --color-nuit: #1c0408;
 }
 
 html {
   color-scheme: light;
-  background: var(--color-nuit);
+  background: var(--fond);
   -webkit-text-size-adjust: 100%;
   /* Room taken by the participant's bottom menu (ScreenFrame repeats these values). */
   --nav-space: calc(4.25rem + env(safe-area-inset-bottom));
@@ -53,9 +51,8 @@ html[data-keyboard] [data-screen] { padding-bottom: 0; }
 html[data-keyboard] [data-bottom-nav] { display: none; }
 
 body {
-  /* Same dark as the pages, so an overscroll never flashes a light edge. */
-  background: var(--color-nuit);
-  color: var(--or-pale);
+  background: var(--fond);
+  color: var(--encre-douce);
   overflow-x: clip;
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 16px;
@@ -64,12 +61,13 @@ body {
 @layer base {
   h1, h2, h3 {
     font-family: var(--font-fraunces), Georgia, serif;
-    font-weight: 600;
+    font-weight: 560;
+    letter-spacing: -0.01em;
   }
 }
 
 :focus-visible {
-  outline: 2px solid var(--or);
+  outline: 2px solid var(--rouge-noel);
   outline-offset: 2px;
 }
 

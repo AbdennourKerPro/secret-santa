@@ -2,12 +2,12 @@ import Link from "next/link";
 
 const VARIANTS = {
   /** The one thing to do next. At most one per screen or panel. */
-  primary: "bg-neige text-rouge-profond hover:bg-or-pale",
-  secondary: "bg-white/10 text-neige ring-1 ring-inset ring-white/15 hover:bg-white/[0.17]",
+  primary: "bg-rouge text-white hover:bg-rouge-profond",
+  secondary: "bg-white text-encre ring-1 ring-inset ring-encre/15 hover:bg-encre/[0.04]",
   /** Side actions: recognisable as a button, without competing with the others. */
-  quiet: "bg-white/[0.06] text-or-pale hover:bg-white/[0.13] hover:text-neige",
+  quiet: "bg-encre/[0.04] text-encre-douce hover:bg-encre/[0.09] hover:text-encre",
   /** Erases something for good. */
-  danger: "bg-[#ffb3bd] text-[#5c0a18] hover:bg-[#ffc9d0]",
+  danger: "bg-white text-rouge-profond ring-1 ring-inset ring-rouge/45 hover:bg-rouge/[0.06]",
 } as const;
 const SIZES = { md: "min-h-12 px-6 py-2.5 text-base", sm: "min-h-10 px-4 py-2 text-sm" } as const;
 

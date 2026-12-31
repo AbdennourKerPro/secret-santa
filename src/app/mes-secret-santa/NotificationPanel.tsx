@@ -104,8 +104,8 @@ export function NotificationPanel({ ownerId, publicKey, compact = false }: { own
     if (status !== "off" && status !== "iphone") return null;
     return (
       <section aria-label="Notifications" className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl border border-or/30 bg-or/[0.08] py-3 pl-5 pr-3">
-        <Bell size={20} strokeWidth={1.6} className="shrink-0 text-or" aria-hidden="true" />
-        <p className="min-w-0 flex-1 basis-40 text-or-pale">{status === "off" ? "Reçois une notification à chaque message." : "Installe l’appli pour recevoir les notifications."}</p>
+        <Bell size={20} strokeWidth={1.6} className="shrink-0 text-ambre" aria-hidden="true" />
+        <p className="min-w-0 flex-1 basis-40 text-encre-douce">{status === "off" ? "Reçois une notification à chaque message." : "Installe l’appli pour recevoir les notifications."}</p>
         {status === "off" ? (
           <button type="button" disabled={busy} className={buttonClass({ variant: "secondary", size: "sm" })}
             onClick={() => run(() => subscribe(publicKey, ownerId), "L’activation n’a pas marché. Réessaie dans un instant.")}>
@@ -119,26 +119,26 @@ export function NotificationPanel({ ownerId, publicKey, compact = false }: { own
 
   return (
     <section id="notifications" aria-labelledby="notifications-title" className={`${panelClass} scroll-mt-6`}>
-      <h2 id="notifications-title" className="flex items-center gap-3 text-xl text-neige">
-        <Icon size={22} strokeWidth={1.5} className="shrink-0 text-or" aria-hidden="true" />
+      <h2 id="notifications-title" className="flex items-center gap-3 text-xl text-encre">
+        <Icon size={22} strokeWidth={1.5} className="shrink-0 text-ambre" aria-hidden="true" />
         {on ? "Notifications activées" : "Reçois une notification à chaque message"}
       </h2>
 
       {status === "iphone" && <>
-        <p className="mt-2 text-or-pale/85">Sur iPhone, installe d’abord l’appli :</p>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-or-pale/90 marker:text-or">
-          <li>Dans Safari, touche <span className="whitespace-nowrap font-semibold text-neige"><Share size={16} className="mr-1 inline align-[-2px]" aria-hidden="true" />Partager</span>.</li>
-          <li>Choisis <span className="font-semibold text-neige">Sur l’écran d’accueil</span>.</li>
+        <p className="mt-2 text-encre-douce">Sur iPhone, installe d’abord l’appli :</p>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-encre-douce marker:text-ambre">
+          <li>Dans Safari, touche <span className="whitespace-nowrap font-semibold text-encre"><Share size={16} className="mr-1 inline align-[-2px]" aria-hidden="true" />Partager</span>.</li>
+          <li>Choisis <span className="font-semibold text-encre">Sur l’écran d’accueil</span>.</li>
           <li>Ouvre l’appli Secret Santa, connecte-toi, puis active les notifications ici.</li>
         </ol>
       </>}
 
-      {status === "blocked" && <p className="mt-2 text-or-pale/85">
+      {status === "blocked" && <p className="mt-2 text-encre-douce">
         Les notifications sont bloquées pour ce site. Autorise-les dans les réglages de ton téléphone ou du navigateur, puis recharge la page.
       </p>}
 
       {status === "off" && <>
-        <p className="mt-2 text-or-pale/85">Tu es aussi prévenu au moment du tirage. Rien de secret ne s’affiche : ni nom, ni message.</p>
+        <p className="mt-2 text-encre-douce">Tu es aussi prévenu au moment du tirage. Rien de secret ne s’affiche : ni nom, ni message.</p>
         <button type="button" disabled={busy} className={buttonClass({ variant: "secondary", className: "mt-5 w-full sm:w-auto" })}
           onClick={() => run(() => subscribe(publicKey, ownerId), "L’activation n’a pas marché. Réessaie dans un instant.")}>
           {busy ? "Un instant…" : "Activer les notifications"}
@@ -159,7 +159,7 @@ export function NotificationPanel({ ownerId, publicKey, compact = false }: { own
           <Download size={20} aria-hidden="true" />Installer l’appli
         </button>
       ) : needsMenu && status !== "iphone" && (
-        <p className="mt-3 text-sm text-or-pale/75">Pour l’avoir comme une appli : menu ⋮ du navigateur, puis « Ajouter à l’écran d’accueil ».</p>
+        <p className="mt-3 text-sm text-encre-douce">Pour l’avoir comme une appli : menu ⋮ du navigateur, puis « Ajouter à l’écran d’accueil ».</p>
       )}
 
       {notice && <div className="mt-3"><Notice kind={notice.kind}>{notice.text}</Notice></div>}

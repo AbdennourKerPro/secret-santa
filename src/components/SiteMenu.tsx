@@ -7,17 +7,17 @@ import { Gift, LogIn, LogOut, Menu, Plus, ShieldCheck, Snowflake, UserRound, Use
 import { logout } from "@/app/compte/actions";
 import { useSnow } from "./SnowProvider";
 
-const row = "flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 text-left text-neige transition-colors hover:bg-white/10";
-const icon = { size: 20, strokeWidth: 1.6, className: "shrink-0 text-or", "aria-hidden": true } as const;
+const row = "flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 text-left text-encre transition-colors hover:bg-encre/[0.06]";
+const icon = { size: 20, strokeWidth: 1.6, className: "shrink-0 text-rouge", "aria-hidden": true } as const;
 
-const corner = "absolute right-4 top-[calc(env(safe-area-inset-top)+1rem)] z-20 sm:right-[3.25rem] sm:top-10";
-const trigger = "ml-auto flex h-11 w-11 items-center justify-center rounded-full text-or-pale transition-colors hover:bg-white/[0.16]";
+const corner = "absolute right-4 top-[calc(env(safe-area-inset-top)+1rem)] z-20 sm:right-7";
+const trigger = "ml-auto flex h-11 w-11 items-center justify-center rounded-full text-encre-douce transition-colors hover:bg-encre/[0.09]";
 
 /** Holds the menu's place while the session is being read, so the button does not pop in. */
 export function SiteMenuPlaceholder() {
   return (
     <div data-snow-toggle className={corner} aria-hidden="true">
-      <span className={`${trigger} bg-white/[0.07]`}><Menu size={22} strokeWidth={1.5} /></span>
+      <span className={`${trigger} bg-white/70`}><Menu size={22} strokeWidth={1.5} /></span>
     </div>
   );
 }
@@ -69,28 +69,28 @@ export function SiteMenu({ email, accounts = false }: { email?: string; accounts
   return (
     <div ref={box} data-snow-toggle className={corner}>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="menu-du-site" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
-        className={`${trigger} ${open ? "bg-white/[0.16]" : "bg-white/[0.07]"}`}>
+        className={`${trigger} ${open ? "bg-encre/[0.09]" : "bg-white/70"}`}>
         {open ? <X size={22} strokeWidth={1.5} aria-hidden="true" /> : <Menu size={22} strokeWidth={1.5} aria-hidden="true" />}
       </button>
       {open && (
         <nav id="menu-du-site" aria-label="Menu du site"
-          className="menu-in absolute right-0 top-[3.25rem] w-[min(19rem,calc(100vw-2rem))] rounded-3xl border border-or-pale/15 bg-[#2b070e] p-2 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.85)]">
-          {email && <p className="truncate px-3 pb-2 pt-2.5 text-sm text-or-pale/75">{email}</p>}
+          className="menu-in absolute right-0 top-[3.25rem] w-[min(19rem,calc(100vw-2rem))] rounded-3xl border border-encre/10 bg-white p-2 shadow-[0_24px_60px_-12px_rgba(31,36,51,0.22)]">
+          {email && <p className="truncate px-3 pb-2 pt-2.5 text-sm text-encre-douce">{email}</p>}
           <ul>
             {links.map(({ href, label, Icon }) => (
               <li key={href}>
-                <Link href={href} aria-current={pathname === href ? "page" : undefined} className={`${row} aria-[current=page]:bg-white/[0.07]`}>
+                <Link href={href} aria-current={pathname === href ? "page" : undefined} className={`${row} aria-[current=page]:bg-encre/[0.05]`}>
                   <Icon {...icon} />{label}
                 </Link>
               </li>
             ))}
           </ul>
-          <div className="mx-3 my-2 h-px bg-or-pale/15" />
+          <div className="mx-3 my-2 h-px bg-encre/10" />
           <button type="button" role="switch" aria-checked={snow} onClick={toggleSnow} className={row}>
             <Snowflake {...icon} />
             <span className="flex-1">Neige</span>
-            <span aria-hidden="true" className={`flex h-7 w-12 items-center rounded-full p-0.5 transition-colors ${snow ? "bg-or" : "bg-white/15"}`}>
-              <span className={`h-6 w-6 rounded-full bg-neige transition-transform ${snow ? "translate-x-5" : ""}`} />
+            <span aria-hidden="true" className={`flex h-7 w-12 items-center rounded-full p-0.5 transition-colors ${snow ? "bg-rouge" : "bg-encre/15"}`}>
+              <span className={`h-6 w-6 rounded-full bg-white shadow-sm transition-transform ${snow ? "translate-x-5" : ""}`} />
             </span>
           </button>
           {email && (

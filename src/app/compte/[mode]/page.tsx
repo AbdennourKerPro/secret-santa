@@ -16,7 +16,7 @@ const pages = {
 type Params = Promise<{ mode: string }>;
 
 export default function RequestPage({ params }: { params: Params }) {
-  return <Suspense fallback={<p className="p-8 text-or-pale/80">Chargement…</p>}><RequestContent params={params} /></Suspense>;
+  return <Suspense fallback={<p className="p-8 text-encre-douce">Chargement…</p>}><RequestContent params={params} /></Suspense>;
 }
 
 async function RequestContent({ params }: { params: Params }) {

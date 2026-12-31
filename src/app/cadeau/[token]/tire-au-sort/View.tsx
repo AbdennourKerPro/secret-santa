@@ -12,7 +12,7 @@ import { TheirList } from "../Wishlists";
 export function ReceiverChatPage({ credential }: { credential: Promise<EventAccess> }) {
   return (
     <ScreenFrame>
-      <Suspense fallback={<p className="p-8 text-center text-or-pale/80">Chargement…</p>}>
+      <Suspense fallback={<p className="p-8 text-center text-encre-douce">Chargement…</p>}>
         <ReceiverChat credential={credential} />
       </Suspense>
     </ScreenFrame>

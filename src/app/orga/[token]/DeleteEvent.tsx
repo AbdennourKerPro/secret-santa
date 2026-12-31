@@ -24,8 +24,8 @@ export function DeleteForm({ access, path, drawn, past, others, onClose }: Props
   return (
     <form action={action} className={`${panelClass} grid gap-5`} aria-labelledby="supprimer">
       <div className="grid gap-2">
-        <h2 id="supprimer" className="text-2xl leading-tight text-neige">Supprimer l’événement</h2>
-        <p className="text-or-pale/90">
+        <h2 id="supprimer" className="text-2xl leading-tight text-encre">Supprimer l’événement</h2>
+        <p className="text-encre-douce">
           {drawn ? "Le tirage, les listes, les messages et les photos de tout le monde seront effacés."
             : others > 0 ? "La liste des participants sera effacée et leurs invitations ne serviront plus."
             : "Ses informations seront effacées."} On ne pourra pas revenir en arrière.
@@ -48,8 +48,8 @@ export function DeleteForm({ access, path, drawn, past, others, onClose }: Props
 
 function Check({ name, checked, required, children }: { name: string; checked?: boolean; required?: boolean; children: React.ReactNode }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-or-pale">
-      <input type="checkbox" name={name} defaultChecked={checked} required={required} className="h-6 w-6 shrink-0 accent-[#d4a64a]" />
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-encre-douce">
+      <input type="checkbox" name={name} defaultChecked={checked} required={required} className="h-6 w-6 shrink-0 accent-[var(--rouge-noel)]" />
       <span>{children}</span>
     </label>
   );
