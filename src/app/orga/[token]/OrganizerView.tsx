@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/mail";
 import { participantsOf } from "@/lib/queries";
 import { MAX_PARTICIPANTS, MIN_PARTICIPANTS } from "@/lib/validation";
 import { AddParticipantForm, DrawButton, ReminderButton, ResendAllButton } from "./Controls";
+import { DeleteEvent } from "./DeleteEvent";
 import { removeParticipant } from "./actions";
 import { EditEvent } from "./EditEvent";
 import { Remember } from "./Remember";
@@ -72,11 +73,14 @@ function Step({ title, children }: { title: string; children: React.ReactNode })
   );
 }
 
+const isPast = (day: string) => day < new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
+
 async function Dashboard({ credential }: { credential: Promise<EventAccess> }) {
   const access = await credential;
   const s = await organizerAccess(access);
   const people = await participantsOf(s.id);
   const drawn = !!s.drawnAt;
+  const others = people.filter((p) => !isGone(p) && p.email.trim().toLowerCase() !== s.organizerEmail.trim().toLowerCase()).length;
 
   return (
     <main className="mx-auto grid w-full max-w-5xl flex-1 content-start gap-12 px-5 pb-16 pt-6 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
@@ -93,7 +97,8 @@ async function Dashboard({ credential }: { credential: Promise<EventAccess> }) {
         <SantaList className="mx-auto mt-10 hidden w-full max-w-[220px] lg:block" />
       </div>
 
-      <section aria-labelledby="participants" className="min-w-0">
+      <div className="min-w-0">
+      <section aria-labelledby="participants">
         <h2 id="participants" className="flex items-center gap-3 text-2xl text-neige">
           Participants
           <span className="rounded-full bg-white/10 px-3 py-0.5 font-sans text-base font-semibold text-or-pale">{people.length}</span>
@@ -127,6 +132,8 @@ async function Dashboard({ credential }: { credential: Promise<EventAccess> }) {
           </ul>
         )}
       </section>
+      <DeleteEvent access={access} path={organizerAccessPath(access)} drawn={drawn} others={others} past={isPast(s.exchangeDate)} />
+      </div>
     </main>
   );
 }

@@ -85,13 +85,15 @@ export async function AccountEvents({ owner, children }: { owner: { id: string; 
         <h2 id="passes" className="text-xl text-neige">Événements passés</h2>
         <ul className="mt-3 divide-y divide-or-pale/15">
           {past.map((event) => (
-            <li key={event.id} className="flex items-center justify-between gap-4 py-4">
-              <div className="min-w-0">
+            <li key={event.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4">
+              <div className="min-w-0 max-w-full">
                 <p className="truncate font-semibold text-or-pale">{event.name}</p>
                 <p className="mt-0.5 text-sm text-or-pale/75">{formatDate(event.date)}</p>
               </div>
-              {event.playerId && event.drawnAt ? <ButtonLink href={giftPath(event.id)} variant="quiet" size="sm">Revoir</ButtonLink>
-                : event.organizerId === owner.id && <ButtonLink href={organizerPath(event.id)} variant="quiet" size="sm">Revoir</ButtonLink>}
+              <div className="flex gap-2">
+                {event.playerId && event.drawnAt && <ButtonLink href={giftPath(event.id)} variant="quiet" size="sm">Revoir</ButtonLink>}
+                {event.organizerId === owner.id && <ButtonLink href={organizerPath(event.id)} variant="quiet" size="sm">Organiser</ButtonLink>}
+              </div>
             </li>
           ))}
         </ul>

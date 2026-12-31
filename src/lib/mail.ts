@@ -196,3 +196,14 @@ export function reminderMail(p: {
     text: `Bonjour ${p.participantName}, petit rappel de la part de ${p.organizerName} pour le Secret Santa « ${p.santaName} ». Échange le ${when}, budget ${p.budget} ${p.currency}.\nTon espace personnel${p.accountAccess ? "" : " (lien secret, il remplace les précédents)"} : ${p.url}`,
   };
 }
+
+export function cancelledMail(p: { santaName: string; participantName: string; organizerName: string }): Content {
+  const who = p.organizerName || "L’organisateur";
+  return {
+    subject: `Le Secret Santa « ${p.santaName} » est annulé`,
+    html: layout("Secret Santa annulé", `<p>Bonjour ${esc(p.participantName)},</p>
+<p>${esc(who)} a supprimé le Secret Santa <strong>${esc(p.santaName)}</strong>. Il n’est plus accessible, et tu n’as plus de cadeau à prévoir pour cet échange.</p>`,
+      { label: "Voir mes Secret Santa", url: `${appUrl()}/mes-secret-santa` }, "Une question ? Demande directement à la personne qui organisait."),
+    text: `Bonjour ${p.participantName}, ${who} a supprimé le Secret Santa « ${p.santaName} ». Il n’est plus accessible, et tu n’as plus de cadeau à prévoir pour cet échange.`,
+  };
+}

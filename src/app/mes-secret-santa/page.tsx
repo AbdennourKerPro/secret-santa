@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { Suspense } from "react";
 import { ButtonLink, buttonClass } from "@/components/Buttons";
+import { Notice } from "@/components/Field";
 import { Frame, PageTitle } from "@/components/Frame";
 import { accountsEnabled } from "@/lib/account/config";
 import { currentAccount } from "@/lib/account/session";
@@ -12,17 +13,24 @@ import { SavedList } from "./SavedList";
 
 export const metadata = { title: "Mes Secret Santa", robots: { index: false } };
 
-export default function MySantas() {
+type Search = Promise<{ supprime?: string | string[] }>;
+
+export default function MySantas({ searchParams }: { searchParams: Search }) {
   return (
     <Frame>
       <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pb-16 pt-6">
         <PageTitle>Mes Secret Santa</PageTitle>
         <div className="mt-8">
+          <Suspense fallback={null}><Deleted searchParams={searchParams} /></Suspense>
           <Suspense fallback={<p className="text-or-pale/80">Chargement…</p>}><Events /></Suspense>
         </div>
       </main>
     </Frame>
   );
+}
+
+async function Deleted({ searchParams }: { searchParams: Search }) {
+  return (await searchParams).supprime === "1" ? <div className="mb-6"><Notice kind="ok">L’événement est supprimé.</Notice></div> : null;
 }
 
 async function Events() {
