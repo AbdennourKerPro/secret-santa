@@ -4,7 +4,9 @@ import type { EventAccess } from "@/lib/account/event-access";
 
 import { useActionState, useState } from "react";
 import { Pencil } from "lucide-react";
-import { Field, inputClass, Notice, SubmitButton } from "@/components/Field";
+import { buttonClass, SubmitButton } from "@/components/Buttons";
+import { areaClass, Field, inputClass, Notice } from "@/components/Field";
+import { panelClass } from "@/components/Frame";
 import { updateEvent, type ActionState } from "./actions";
 
 type Props = { access: EventAccess; name: string; exchangeDate: string; budget: number; message: string; drawn: boolean };
@@ -14,8 +16,8 @@ export function EditEvent(props: Props) {
   const [saved, setSaved] = useState(false);
   if (!open) {
     return (
-      <div className="mt-3">
-        <button type="button" onClick={() => { setSaved(false); setOpen(true); }} className="inline-flex items-center gap-2 rounded-full border border-or-pale/40 px-4 py-1.5 text-sm font-semibold text-or-pale transition hover:border-or-pale hover:bg-white/5">
+      <div className="mt-5">
+        <button type="button" onClick={() => { setSaved(false); setOpen(true); }} className={buttonClass({ variant: "quiet", size: "sm" })}>
           <Pencil size={14} aria-hidden="true" />Modifier les infos
         </button>
         {saved && <p role="status" className="mt-2 text-sm font-semibold text-or">Informations mises à jour.</p>}
@@ -36,7 +38,7 @@ function EditForm({ access, name, exchangeDate, budget, message, drawn, onClose 
   const v = state.values ?? {};
 
   return (
-    <form action={action} className="mt-4 grid gap-5 rounded-3xl border border-or-pale/20 bg-white/5 p-5" noValidate>
+    <form action={action} className={`${panelClass} mt-5 grid gap-5`} noValidate>
       <Field label="Nom de l'événement" name="edit-name" errors={e.name}>
         <input id="edit-name" name="name" defaultValue={v.name ?? name} maxLength={80} required className={inputClass} aria-invalid={!!e.name} />
       </Field>
@@ -49,13 +51,13 @@ function EditForm({ access, name, exchangeDate, budget, message, drawn, onClose 
         </Field>
       </div>
       <Field label="Message pour les participants" name="edit-message" errors={e.message}>
-        <textarea id="edit-message" name="message" defaultValue={v.message ?? message} maxLength={500} rows={2} className={`${inputClass} h-auto resize-none py-2`} />
+        <textarea id="edit-message" name="message" defaultValue={v.message ?? message} maxLength={500} rows={3} className={areaClass} />
       </Field>
-      {drawn && <p className="text-sm text-or-pale/65">Les participants verront les nouvelles infos sur leur page. Les e-mails déjà envoyés ne changent pas : préviens-les si la date ou le budget bouge.</p>}
+      {drawn && <p className="text-sm text-or-pale/80">Les participants verront les nouvelles infos sur leur page. Les e-mails déjà envoyés ne changent pas : préviens-les si la date ou le budget bouge.</p>}
       {state.error && <Notice kind="error">{state.error}</Notice>}
       <div className="flex flex-wrap gap-3">
-        <SubmitButton pending={pending} className="!h-11 !px-6 !text-base">Enregistrer</SubmitButton>
-        <button type="button" onClick={() => onClose(false)} className="h-11 rounded-full px-5 text-or-pale/80 hover:text-neige">Annuler</button>
+        <SubmitButton pending={pending}>Enregistrer</SubmitButton>
+        <button type="button" onClick={() => onClose(false)} className={buttonClass({ variant: "quiet" })}>Annuler</button>
       </div>
     </form>
   );

@@ -4,7 +4,7 @@ import { accountsEnabled, accountHomeEnabled } from "@/lib/account/config";
 import { currentAccount } from "@/lib/account/session";
 import { LoginFallback, LoginPanel } from "./compte/LoginPanel";
 import { List, Plus } from "lucide-react";
-import { PillLink } from "@/components/Buttons";
+import { ButtonLink } from "@/components/Buttons";
 import { Frame } from "@/components/Frame";
 import { SnowGlobe } from "@/components/SnowGlobe";
 
@@ -35,9 +35,9 @@ function LegacyHome() {
         </p>
 
         <nav aria-label="Actions" className="relative z-10 mt-7 flex w-full max-w-md flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row">
-          <PillLink href="/nouveau"><Plus size={20} aria-hidden="true" />Nouveau Secret Santa</PillLink>
-          <PillLink href="/mes-secret-santa" variant="ghost"><List size={20} aria-hidden="true" />Mes Secret Santa</PillLink>
-          {accountsEnabled() && <PillLink href="/connexion" variant="ghost">Connexion</PillLink>}
+          <ButtonLink href="/nouveau"><Plus size={20} aria-hidden="true" />Nouveau Secret Santa</ButtonLink>
+          <ButtonLink href="/mes-secret-santa" variant="secondary"><List size={20} aria-hidden="true" />Mes Secret Santa</ButtonLink>
+          {accountsEnabled() && <ButtonLink href="/connexion" variant="secondary">Connexion</ButtonLink>}
         </nav>
       </main>
     </Frame>

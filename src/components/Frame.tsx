@@ -15,7 +15,7 @@ export function HomeLink() {
     <Link
       href="/"
       aria-label="Accueil"
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-or-pale/30 text-or transition hover:-translate-y-0.5 hover:border-or hover:bg-white/5"
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-or transition-colors hover:bg-white/[0.13]"
     >
       <Gift size={22} strokeWidth={1.5} aria-hidden="true" />
     </Link>
@@ -28,7 +28,9 @@ export function Frame({ children, glow = "top", home = true }: { children: React
     <div className="flex min-h-dvh flex-col bg-nuit text-or-pale sm:p-6">
       <div className={`${CARD} overflow-hidden pt-[env(safe-area-inset-top)] ${GLOWS[glow]}`}>
         <SleighSky />
-        <header className="relative z-10 h-[4.75rem] shrink-0 p-4 sm:px-7">{home && <HomeLink />}</header>
+        <header className="relative z-10 flex h-[4.75rem] shrink-0 items-center gap-3 px-4 sm:px-7">
+          {home && <><HomeLink /><span className="font-display text-xl uppercase tracking-wide text-or-pale" aria-hidden="true">Secret Santa</span></>}
+        </header>
         <div className="relative z-10 flex flex-1 flex-col">{children}</div>
       </div>
     </div>
@@ -49,11 +51,15 @@ export function ScreenFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function PageTitle({ children, kicker }: { children: React.ReactNode; kicker?: string }) {
+/** The page's heading, with at most one sentence to say what to do here. */
+export function PageTitle({ children, lead }: { children: React.ReactNode; lead?: React.ReactNode }) {
   return (
     <div>
-      {kicker && <p className="font-script text-2xl text-or">{kicker}</p>}
-      <h1 className="font-display text-5xl font-extralight uppercase leading-[0.95] tracking-tight text-or-pale sm:text-6xl">{children}</h1>
+      <h1 className="text-balance break-words text-[2rem] leading-[1.15] text-neige sm:text-[2.5rem]">{children}</h1>
+      {lead && <p className="mt-3 max-w-prose text-or-pale/85">{lead}</p>}
     </div>
   );
 }
+
+/** Groups what belongs together. Plain sections do without it. */
+export const panelClass = "rounded-3xl bg-white/[0.06] p-5 sm:p-6";

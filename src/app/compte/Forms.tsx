@@ -1,79 +1,93 @@
 "use client";
 
-import Link from "next/link";
-import { useActionState } from "react";
-import { Notice, SubmitButton } from "@/components/Field";
+import { Eye, EyeOff, MailCheck } from "lucide-react";
+import { useActionState, useState } from "react";
+import { buttonClass, ButtonLink, SubmitButton } from "@/components/Buttons";
+import { Field, inputClass, Notice } from "@/components/Field";
 import { confirmLink, login, requestLink, type FormState } from "./actions";
 import type { Purpose } from "@/lib/account/store";
 
-const inputClass =
-  "block h-[3.25rem] w-full rounded-2xl border border-or-pale/30 bg-white/5 px-4 text-lg text-neige [color-scheme:dark] transition-colors read-only:text-or-pale/75 focus:border-or focus:outline-none focus-visible:outline-none";
-
-function AccountField({ label, name, aside, children }: { label: string; name: string; aside?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <div>
-      <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
-        <label htmlFor={name} className="font-semibold text-or-pale">{label}</label>
-        {aside}
-      </div>
-      {children}
-    </div>
-  );
-}
-
 function Email({ initial, readOnly }: { initial?: string; readOnly?: boolean }) {
   return (
-    <AccountField label="Adresse e-mail" name="email">
+    <Field label="Adresse e-mail" name="email">
       <input id="email" name="email" type="email" defaultValue={initial} readOnly={readOnly}
         autoComplete="username" required maxLength={200} className={inputClass} />
-    </AccountField>
+    </Field>
   );
 }
 
-function Password({ name = "password", label = "Mot de passe", existing = false }: { name?: string; label?: string; existing?: boolean }) {
+function Password({ name = "password", label = "Mot de passe", existing = false, hint }: { name?: string; label?: string; existing?: boolean; hint?: string }) {
+  const [shown, setShown] = useState(false);
+  const Icon = shown ? EyeOff : Eye;
   return (
-    <AccountField label={label} name={name} aside={existing && <Link href="/compte/mot-de-passe-oublie" className="text-or-pale/80 underline-offset-4 hover:text-neige hover:underline">Mot de passe oublié ?</Link>}>
-      <input id={name} name={name} type="password" autoComplete={existing ? "current-password" : "new-password"}
-        required minLength={existing ? undefined : 12} maxLength={1024} className={inputClass} />
-    </AccountField>
+    <Field label={label} name={name} hint={hint}>
+      <div className="relative">
+        <input id={name} name={name} type={shown ? "text" : "password"} autoComplete={existing ? "current-password" : "new-password"}
+          autoCapitalize="none" spellCheck={false}
+          required minLength={existing ? undefined : 12} maxLength={1024} className={`${inputClass} pr-14`} />
+        <button type="button" onClick={() => setShown(!shown)} aria-pressed={shown} aria-label={shown ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+          className="absolute inset-y-1 right-1 flex w-11 items-center justify-center rounded-xl text-or-pale/80 transition-colors hover:bg-white/10 hover:text-neige">
+          <Icon size={20} strokeWidth={1.6} aria-hidden="true" />
+        </button>
+      </div>
+    </Field>
   );
 }
 
-function AccountForm({ action, label, children }: {
-  action: (state: FormState, data: FormData) => Promise<FormState>;
-  label: string;
-  children: (state: FormState) => React.ReactNode;
-}) {
-  const [state, submit, pending] = useActionState(action, {});
+type Action = (state: FormState, data: FormData) => Promise<FormState>;
+
+export function LoginForm({ next }: { next: string }) {
+  const [state, submit, pending] = useActionState<FormState, FormData>(login.bind(null, next), {});
   return (
     <form action={submit} className="grid gap-5">
-      {children(state)}
+      <Email initial={state.email} />
+      <Password existing />
       {state.error && <Notice kind="error">{state.error}</Notice>}
-      {state.notice && <Notice kind="ok">{state.notice}</Notice>}
-      <SubmitButton pending={pending} className="w-full">{label}</SubmitButton>
+      <div className="grid gap-3 pt-1">
+        <SubmitButton pending={pending}>Se connecter</SubmitButton>
+        <ButtonLink href="/compte/mot-de-passe-oublie" variant="quiet" size="sm" className="justify-self-center">Mot de passe oublié ?</ButtonLink>
+      </div>
     </form>
   );
 }
 
-export function LoginForm({ next }: { next: string }) {
-  return <AccountForm action={login.bind(null, next)} label="Se connecter">
-    {(state) => <><Email initial={state.email} /><Password existing /></>}
-  </AccountForm>;
+/** Asks for an address, then gives way to what to do next. */
+export function RequestForm({ mode }: { mode: "create" | "reset" }) {
+  const [round, setRound] = useState(0);
+  return <RequestRound key={round} action={requestLink.bind(null, mode)} onRestart={() => setRound(round + 1)} />;
 }
 
-export function RequestForm({ mode }: { mode: "create" | "reset" }) {
-  return <AccountForm action={requestLink.bind(null, mode)} label="Recevoir un lien">
-    {() => <Email />}
-  </AccountForm>;
+function RequestRound({ action, onRestart }: { action: Action; onRestart: () => void }) {
+  const [state, submit, pending] = useActionState<FormState, FormData>(action, {});
+  if (state.notice) {
+    return (
+      <div role="status" className="grid gap-3 rounded-3xl bg-white/[0.06] p-6">
+        <MailCheck size={30} strokeWidth={1.5} className="text-or" aria-hidden="true" />
+        <h2 className="text-xl text-neige">Regarde tes e-mails</h2>
+        <p className="text-or-pale/90">{state.notice}</p>
+        <p className="text-or-pale/90">Rien reçu après quelques minutes ? Vérifie les indésirables et l’adresse saisie.</p>
+        <button type="button" onClick={onRestart} className={buttonClass({ variant: "secondary", className: "mt-2" })}>Utiliser une autre adresse</button>
+      </div>
+    );
+  }
+  return (
+    <form action={submit} className="grid gap-5">
+      <Email />
+      {state.error && <Notice kind="error">{state.error}</Notice>}
+      <SubmitButton pending={pending}>Recevoir mon lien</SubmitButton>
+    </form>
+  );
 }
 
 export function ConfirmForm({ email, purpose, secret }: { email: string; purpose: Purpose; secret: string }) {
-  return <AccountForm action={confirmLink.bind(null, purpose, secret)} label="Enregistrer et me connecter">
-    {() => <>
+  const [state, submit, pending] = useActionState<FormState, FormData>(confirmLink.bind(null, purpose, secret), {});
+  return (
+    <form action={submit} className="grid gap-5">
       <Email initial={email} readOnly />
-      <Password />
-      <p className="-mt-3 text-sm text-or-pale/80">Au moins 12 caractères. Tu peux choisir une phrase de passe.</p>
-      <Password name="confirmation" label="Confirmer le mot de passe" />
-    </>}
-  </AccountForm>;
+      <Password label="Nouveau mot de passe" hint="Au moins 12 caractères. Une petite phrase marche très bien." />
+      <Password name="confirmation" label="Le même, encore une fois" />
+      {state.error && <Notice kind="error">{state.error}</Notice>}
+      <SubmitButton pending={pending}>Enregistrer et me connecter</SubmitButton>
+    </form>
+  );
 }

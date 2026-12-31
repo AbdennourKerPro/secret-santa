@@ -6,6 +6,7 @@ const LINK = /:\/\/|www\.|[\p{L}\d-]{2,}\.[a-z]{2,}/iu;
 const title = (max: number) => text(max).refine((value) => !LINK.test(value), "Pas d’adresse de site ici");
 export const emailSchema = z.string().trim().toLowerCase().email("Adresse e-mail invalide").max(200);
 
+export const MIN_PARTICIPANTS = 3;
 export const MAX_PARTICIPANTS = 100;
 
 export const createSantaSchema = z.object({

@@ -2,8 +2,9 @@
 
 import { Bell, BellRing, Download, Share } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Notice, pillGhost, pillPrimary } from "@/components/Field";
-import { accountLinkClass } from "../compte/AccountPanel";
+import { buttonClass } from "@/components/Buttons";
+import { Notice } from "@/components/Field";
+import { panelClass } from "@/components/Frame";
 import { disableNotifications, enableNotifications, testNotification } from "./notifications";
 
 type Status = "hidden" | "iphone" | "off" | "on" | "blocked";
@@ -96,14 +97,14 @@ export function NotificationPanel({ ownerId, publicKey }: { ownerId: string; pub
   const Icon = on ? BellRing : Bell;
 
   return (
-    <section aria-labelledby="notifications-title" className="mt-8 rounded-3xl border border-or-pale/25 bg-nuit/40 p-5">
-      <h2 id="notifications-title" className="flex items-center gap-3 text-lg font-semibold text-neige">
+    <section aria-labelledby="notifications-title" className={`${panelClass} mt-10`}>
+      <h2 id="notifications-title" className="flex items-center gap-3 text-xl text-neige">
         <Icon size={22} strokeWidth={1.5} className="shrink-0 text-or" aria-hidden="true" />
-        {on ? "Notifications activées" : "Reste au courant"}
+        {on ? "Notifications activées" : "Reçois une notification à chaque message"}
       </h2>
 
       {status === "iphone" && <>
-        <p className="mt-2 text-or-pale/85">Pour recevoir une notification à chaque message secret, installe d’abord l’appli :</p>
+        <p className="mt-2 text-or-pale/85">Sur iPhone, installe d’abord l’appli :</p>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-or-pale/90 marker:text-or">
           <li>Dans Safari, touche <span className="whitespace-nowrap font-semibold text-neige"><Share size={16} className="mr-1 inline align-[-2px]" aria-hidden="true" />Partager</span>.</li>
           <li>Choisis <span className="font-semibold text-neige">Sur l’écran d’accueil</span>.</li>
@@ -116,24 +117,24 @@ export function NotificationPanel({ ownerId, publicKey }: { ownerId: string; pub
       </p>}
 
       {status === "off" && <>
-        <p className="mt-2 text-or-pale/85">Une notification à chaque message secret et au moment du tirage. Elle ne montre ni nom ni message.</p>
-        <button type="button" disabled={busy} className={`${pillPrimary} mt-4 w-full`}
+        <p className="mt-2 text-or-pale/85">Tu es aussi prévenu au moment du tirage. Rien de secret ne s’affiche : ni nom, ni message.</p>
+        <button type="button" disabled={busy} className={buttonClass({ variant: "secondary", className: "mt-5 w-full sm:w-auto" })}
           onClick={() => run(() => subscribe(publicKey, ownerId), "L’activation n’a pas marché. Réessaie dans un instant.")}>
           {busy ? "Un instant…" : "Activer les notifications"}
         </button>
       </>}
 
-      {on && <div className="mt-2 flex flex-wrap gap-x-6">
-        <button type="button" disabled={busy} className={accountLinkClass} onClick={() => run(async () => {
+      {on && <div className="mt-4 flex flex-wrap gap-3">
+        <button type="button" disabled={busy} className={buttonClass({ variant: "quiet", size: "sm" })} onClick={() => run(async () => {
           if (!await testNotification()) throw new Error("Test non envoyé");
           setNotice({ kind: "ok", text: "Notification envoyée. Elle arrive dans quelques secondes." });
         }, "Le test n’est pas parti. Désactive puis réactive les notifications.")}>Faire un test</button>
-        <button type="button" disabled={busy} className={accountLinkClass}
+        <button type="button" disabled={busy} className={buttonClass({ variant: "quiet", size: "sm" })}
           onClick={() => run(unsubscribe, "La désactivation n’a pas marché. Réessaie dans un instant.")}>Désactiver</button>
       </div>}
 
       {install ? (
-        <button type="button" className={`${pillGhost} mt-3 w-full`} onClick={() => { install.prompt(); setInstall(undefined); }}>
+        <button type="button" className={buttonClass({ variant: "secondary", className: "mt-3 w-full sm:w-auto" })} onClick={() => { install.prompt(); setInstall(undefined); }}>
           <Download size={20} aria-hidden="true" />Installer l’appli
         </button>
       ) : needsMenu && status !== "iphone" && (

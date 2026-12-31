@@ -1,35 +1,24 @@
-import { Plus } from "lucide-react";
-import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { Suspense } from "react";
-import { PillLink } from "@/components/Buttons";
+import { ButtonLink, buttonClass } from "@/components/Buttons";
 import { Frame, PageTitle } from "@/components/Frame";
-import { MascotIcon } from "@/components/mascots/Mascots";
-import { SavedList } from "./SavedList";
-import { RecoveryForm } from "./RecoveryForm";
 import { accountsEnabled } from "@/lib/account/config";
 import { currentAccount } from "@/lib/account/session";
-import { accountLinkClass } from "../compte/AccountPanel";
 import { pushKeys } from "@/lib/push";
 import { AccountEvents } from "./AccountEvents";
 import { NotificationPanel } from "./NotificationPanel";
+import { RecoveryForm } from "./RecoveryForm";
+import { SavedList } from "./SavedList";
 
 export const metadata = { title: "Mes Secret Santa", robots: { index: false } };
 
 export default function MySantas() {
   return (
     <Frame>
-      <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pb-12">
-        <PageTitle kicker="Ta hotte">Mes Secret Santa</PageTitle>
+      <main className="mx-auto w-full max-w-[640px] flex-1 px-5 pb-16 pt-6">
+        <PageTitle>Mes Secret Santa</PageTitle>
         <div className="mt-8">
           <Suspense fallback={<p className="text-or-pale/80">Chargement…</p>}><Events /></Suspense>
-        </div>
-        <div className="mt-10 flex justify-center">
-          <PillLink href="/nouveau"><Plus size={20} aria-hidden="true" />Nouveau Secret Santa</PillLink>
-        </div>
-        <div className="mt-10 flex items-end justify-center gap-2 border-b border-or-pale/20 pb-1" aria-hidden="true">
-          <MascotIcon kind="reindeer" size={110} />
-          <MascotIcon kind="santa" size={130} />
-          <MascotIcon kind="elf" size={100} />
         </div>
       </main>
     </Frame>
@@ -38,14 +27,22 @@ export default function MySantas() {
 
 async function Events() {
   const owner = await currentAccount();
-  if (!accountsEnabled()) return <><SavedList /><RecoveryForm /></>;
+  const links = <><SavedList /><RecoveryForm /></>;
+  if (!owner) return <>
+    {accountsEnabled() && <div className="mb-10 grid gap-3 sm:flex">
+      <ButtonLink href="/connexion">Se connecter</ButtonLink>
+      <ButtonLink href="/compte/inscription" variant="secondary">Créer un compte</ButtonLink>
+    </div>}
+    {links}
+  </>;
   return <>
-    {owner ? <AccountEvents owner={owner} /> : <PillLink href="/connexion">Me connecter</PillLink>}
-    {owner && <NotificationPanel ownerId={owner.id} publicKey={(await pushKeys()).publicKey} />}
-    <details className="mt-8">
-      <summary className="cursor-pointer text-sm text-or-pale/90">Accès organisateur par lien</summary>
-      <div className="mt-3"><SavedList /><RecoveryForm /></div>
+    <AccountEvents owner={owner}><NotificationPanel ownerId={owner.id} publicKey={(await pushKeys()).publicKey} /></AccountEvents>
+    <details className="group mt-6">
+      <summary className={buttonClass({ variant: "quiet", size: "sm", className: "cursor-pointer list-none [&::-webkit-details-marker]:hidden" })}>
+        Retrouver un événement créé sans compte
+        <ChevronDown size={17} className="transition-transform group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="mt-6">{links}</div>
     </details>
-    {!owner && <Link href="/compte/inscription" className={`${accountLinkClass} mt-5 inline-block text-sm`}>Créer un compte</Link>}
   </>;
 }

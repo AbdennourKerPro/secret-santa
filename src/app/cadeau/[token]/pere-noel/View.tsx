@@ -12,7 +12,7 @@ import { MyList } from "../Wishlists";
 export function SantaChatPage({ credential }: { credential: Promise<EventAccess> }) {
   return (
     <ScreenFrame>
-      <Suspense fallback={<p className="p-8 text-center text-or-pale/70">Chargement…</p>}>
+      <Suspense fallback={<p className="p-8 text-center text-or-pale/80">Chargement…</p>}>
         <SantaChat credential={credential} />
       </Suspense>
     </ScreenFrame>

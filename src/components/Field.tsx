@@ -1,30 +1,18 @@
-export const inputClass =
-  "mt-1 block h-12 w-full border-0 border-b border-or-pale/35 bg-transparent px-0 text-lg text-neige [color-scheme:dark] placeholder:text-or-pale/35 transition-colors focus:border-b-2 focus:border-or focus:outline-none focus-visible:outline-none";
+/** Shared by every field. Add a height (inputClass) or let the content decide (areaClass). */
+const box = "block w-full rounded-2xl border border-or-pale/25 bg-black/20 px-4 text-base text-neige [color-scheme:dark] transition-colors placeholder:text-or-pale/45 read-only:text-or-pale/75 hover:border-or-pale/40 focus:border-or focus:outline-none focus-visible:outline-none aria-[invalid=true]:border-[#ffb3bd]";
+export const inputClass = `${box} h-[3.25rem]`;
+export const areaClass = `${box} resize-none py-3 leading-relaxed`;
 
-export function Field({
-  label, name, errors, children, hint,
-}: { label: string; name: string; errors?: string[]; children: React.ReactNode; hint?: string }) {
+export function Field({ label, name, errors, children, hint }: {
+  label: string; name: string; errors?: string[]; children: React.ReactNode; hint?: string;
+}) {
   return (
-    <div>
-      <label htmlFor={name} className="block text-xs font-semibold uppercase tracking-[0.18em] text-or-pale/70">{label}</label>
+    <div className="min-w-0">
+      <label htmlFor={name} className="mb-2 block text-sm font-semibold text-or-pale">{label}</label>
       {children}
-      {hint && <p className="mt-1 text-sm text-or-pale/55">{hint}</p>}
-      {errors?.length ? (
-        <p role="alert" className="mt-1 text-sm font-semibold text-[#ffb3bd]">{errors.join(" ")}</p>
-      ) : null}
+      {hint && <p className="mt-2 text-sm text-or-pale/75">{hint}</p>}
+      {errors?.length ? <p role="alert" className="mt-2 text-sm font-semibold text-[#ffb3bd]">{errors.join(" ")}</p> : null}
     </div>
-  );
-}
-
-const pill = "inline-flex h-14 items-center justify-center gap-2 rounded-full px-8 text-lg font-semibold transition active:translate-y-px disabled:opacity-60";
-export const pillPrimary = `${pill} bg-neige text-rouge-profond shadow-[0_10px_40px_-10px_rgba(255,59,78,0.8)] hover:-translate-y-0.5 hover:bg-or-pale`;
-export const pillGhost = `${pill} border border-or-pale/60 text-or-pale hover:-translate-y-0.5 hover:border-or-pale hover:bg-white/5`;
-
-export function SubmitButton({ children, pending, variant = "primary", className = "" }: { children: React.ReactNode; pending?: boolean; variant?: "primary" | "secondary"; className?: string }) {
-  return (
-    <button type="submit" disabled={pending} className={`${variant === "primary" ? pillPrimary : pillGhost} ${className}`}>
-      {pending ? "Un instant…" : children}
-    </button>
   );
 }
 

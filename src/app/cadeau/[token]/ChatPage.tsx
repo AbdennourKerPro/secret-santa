@@ -1,8 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { HomeLink } from "@/components/Frame";
 import { useVisibleHeight } from "./useVisibleHeight";
+
+const onHash = (update: () => void) => {
+  window.addEventListener("hashchange", update);
+  return () => window.removeEventListener("hashchange", update);
+};
 
 /**
  * A conversation that fills the screen like a messaging app: the page itself never scrolls,
@@ -12,7 +17,10 @@ export function ChatPage({ kicker, title, listLabel, messages, list }: {
   kicker: string; title: string; listLabel: string; messages: React.ReactNode; list: React.ReactNode;
 }) {
   useVisibleHeight();
-  const [tab, setTab] = useState<"messages" | "list">("messages");
+  // Links ending in #liste open the list, until a tab is chosen here.
+  const linked = useSyncExternalStore(onHash, () => window.location.hash === "#liste", () => false);
+  const [chosen, setTab] = useState<"messages" | "list" | null>(null);
+  const tab = chosen ?? (linked ? "list" : "messages");
   const tabs = [
     { id: "messages" as const, label: "Messages" },
     { id: "list" as const, label: listLabel },
@@ -24,11 +32,11 @@ export function ChatPage({ kicker, title, listLabel, messages, list }: {
         <div className="flex items-center gap-3 pr-14 short:min-w-0 short:flex-1 short:pr-0">
           <HomeLink />
           <div className="min-w-0">
-            <p className="font-script text-base leading-tight text-or short:hidden">{kicker}</p>
-            <h1 className="truncate font-display text-2xl font-extralight uppercase leading-tight tracking-tight text-or-pale sm:text-3xl short:text-xl">{title}</h1>
+            <p className="text-sm text-or-pale/80 short:hidden">{kicker}</p>
+            <h1 className="truncate text-xl leading-tight text-neige sm:text-2xl short:text-lg">{title}</h1>
           </div>
         </div>
-        <div role="tablist" aria-label="Contenu" className="mt-3 grid grid-cols-2 border-b border-or-pale/20 short:mt-0 short:w-60 short:shrink-0">
+        <div role="tablist" aria-label="Contenu" className="mt-3 grid grid-cols-2 gap-1 rounded-full bg-black/25 p-1 short:mt-0 short:w-60 short:shrink-0">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -38,7 +46,7 @@ export function ChatPage({ kicker, title, listLabel, messages, list }: {
               aria-selected={tab === t.id}
               aria-controls={`panel-${t.id}`}
               onClick={() => setTab(t.id)}
-              className={`-mb-px h-11 border-b-2 text-sm font-semibold transition-colors ${tab === t.id ? "border-or text-neige" : "border-transparent text-or-pale/65 hover:text-or-pale"}`}
+              className={`h-10 rounded-full text-sm font-semibold transition-colors short:h-9 ${tab === t.id ? "bg-white/15 text-neige" : "text-or-pale/80 hover:text-neige"}`}
             >
               {t.label}
             </button>

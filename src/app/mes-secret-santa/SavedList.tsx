@@ -13,18 +13,11 @@ export function SavedList() {
   const list = useSyncExternalStore(subscribeSaved, getSaved, getServerSaved);
 
   if (list.length === 0) {
-    return (
-      <div className="flex flex-col items-center gap-3 py-6 text-center">
-        <p className="font-serif text-xl text-neige">Ta hotte est vide pour l&rsquo;instant</p>
-        <p className="max-w-sm text-or-pale/80">
-          Ceux que tu crées ou ouvres depuis le lien de ton e-mail apparaîtront ici.
-        </p>
-      </div>
-    );
+    return null;
   }
 
   return (
-    <ul className="divide-y divide-or-pale/15 border-y border-or-pale/15">
+    <ul aria-label="Ouverts sur cet appareil" className="mb-8 divide-y divide-or-pale/15">
       {list.map((s, i) => (
         <li key={s.path} className="rise-in flex items-stretch" style={{ animationDelay: `${i * 60}ms` }}>
           <Link href={s.path} className="group flex min-w-0 flex-1 items-center gap-4 py-4 pr-2">
@@ -33,7 +26,7 @@ export function SavedList() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-serif text-lg text-neige group-hover:text-or">{s.name}</span>
-              <span className="flex items-center gap-1 text-sm text-or-pale/60">
+              <span className="flex items-center gap-1 text-sm text-or-pale/75">
                 <CalendarDays size={14} aria-hidden="true" />
                 {fmt(s.exchangeDate)}
               </span>
@@ -44,7 +37,7 @@ export function SavedList() {
             type="button"
             onClick={() => forgetSanta(s.path)}
             aria-label={`Retirer ${s.name} de cette liste`}
-            className="flex w-11 items-center justify-center text-or-pale/50 hover:text-neige"
+            className="flex h-11 w-11 shrink-0 items-center justify-center self-center rounded-full bg-white/[0.06] text-or-pale/80 transition-colors hover:bg-white/[0.13] hover:text-neige"
           >
             <X size={18} aria-hidden="true" />
           </button>

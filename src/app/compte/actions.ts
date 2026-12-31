@@ -39,7 +39,7 @@ export async function login(next: string, _state: FormState, form: FormData): Pr
 }
 
 export async function requestLink(mode: "create" | "reset", _state: FormState, form: FormData): Promise<FormState> {
-  const notice = "Si cette adresse peut recevoir un lien, un e-mail va t’être envoyé.";
+  const notice = "Si cette adresse peut recevoir un lien, il arrive dans un instant. Ouvre-le pour continuer.";
   if (!accountsEnabled()) return { error: "Les comptes sont temporairement indisponibles." };
   const email = emailSchema.safeParse(form.get("email"));
   if (!email.success) return { error: "Saisis une adresse e-mail valide." };
